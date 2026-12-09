@@ -1,0 +1,23 @@
+@import 'tailwindcss';
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+@theme {
+  --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --color-navy-950: #0b1426;
+  --color-navy-900: #111c33;
+  --color-navy-800: #1a2744;
+  --color-navy-700: #253458;
+  --color-accent: #2563eb;
+  --color-accent-hover: #1d4ed8;
+  --color-surface: #f3f5f9;
+  --color-ok: #16a34a;
+  --color-warn: #d97706;
+  --color-danger: #dc2626;
+}
+
+html, body, #root { height: 100%; }
+body { @apply bg-surface text-slate-800 font-sans antialiased; }
+
+@media print {
+  .no-print { display: none !important; }
+}
