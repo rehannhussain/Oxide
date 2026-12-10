@@ -12,12 +12,24 @@ import { UsersPage } from '@/features/admin/UsersPage'
 import { RolesPage } from '@/features/admin/RolesPage'
 import { LoginAuditPage } from '@/features/admin/LoginAuditPage'
 import { ALL_NAV_ITEMS } from '@/lib/nav'
+import { CategoriesPage, GodownsPage, SubLocationsPage, UomsPage } from '@/features/masters/SimpleMasters'
+import { CustomersPage, SuppliersPage } from '@/features/masters/PartiesPages'
+import { ItemsPage } from '@/features/masters/ItemsPage'
+import { SettingsPage } from '@/features/settings/SettingsPage'
 
 /** Screens built so far. Everything else in the nav shows a "built in Phase N" placeholder. */
 const BUILT: Record<string, React.ReactNode> = {
   users: <UsersPage />,
   roles: <RolesPage />,
   login_audit: <LoginAuditPage />,
+  items: <ItemsPage />,
+  categories: <CategoriesPage />,
+  uoms: <UomsPage />,
+  suppliers: <SuppliersPage />,
+  customers: <CustomersPage />,
+  godowns: <GodownsPage />,
+  sub_locations: <SubLocationsPage />,
+  settings: <SettingsPage />,
 }
 
 export default function App() {

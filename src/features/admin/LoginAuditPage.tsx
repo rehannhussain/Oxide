@@ -5,7 +5,7 @@ import { useAuth } from '@/features/auth/AuthProvider'
 import { PageHeader } from '@/components/layout/AppShell'
 import { ListToolbar, Pager } from '@/components/ListToolbar'
 import { useListState } from '@/hooks/useListState'
-import { exportCsv, exportPdf, type ExportColumn } from '@/lib/export'
+import { exportExcel, exportPdf, type ExportColumn } from '@/lib/export'
 import { Card } from '@/components/ui/card'
 import { Table, TBody, TD, TH, THead, TR } from '@/components/ui/table'
 import { Badge } from '@/components/ui/badge'
@@ -72,7 +72,7 @@ export function LoginAuditPage() {
             }
             canExport={can('login_audit', 'export')}
             canPrint={can('login_audit', 'print')}
-            onExcel={async () => exportCsv({ columns: COLUMNS, rows: await allRows(), fileName: 'login-audit' })}
+            onExcel={async () => exportExcel({ title: 'Login Audit', columns: COLUMNS, rows: await allRows(), fileName: 'login-audit' })}
             onPdf={async () => exportPdf({ title: 'Login Audit', shopName: shop.name, columns: COLUMNS, rows: await allRows(), fileName: 'login-audit' })}
           />
         </div>

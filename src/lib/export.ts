@@ -1,5 +1,6 @@
 import { jsPDF } from 'jspdf'
 import autoTable from 'jspdf-autotable'
+import * as XLSX from 'xlsx'
 
 export interface ExportColumn<T> {
   header: string
@@ -23,15 +24,12 @@ export function exportPdf<T>(opts: { title: string; shopName?: string; columns: 
   doc.save(`${opts.fileName}.pdf`)
 }
 
-/** CSV fallback until the SheetJS (xlsx) package can be installed. Opens directly in Excel. */
-export function exportCsv<T>(opts: { columns: ExportColumn<T>[]; rows: T[]; fileName: string }) {
-  const esc = (v: unknown) => `"${String(v ?? '').replace(/"/g, '""')}"`
-  const lines = [opts.columns.map((c) => esc(c.header)).join(',')]
-  for (const r of opts.rows) lines.push(opts.columns.map((c) => esc(c.value(r))).join(','))
-  const blob = new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' })
-  const a = document.createElement('a')
-  a.href = URL.createObjectURL(blob)
-  a.download = `${opts.fileName}.csv`
-  a.click()
-  URL.revokeObjectURL(a.href)
+/** Excel (.xlsx) export of a list. Numbers stay numbers so totals work in Excel. */
+export function exportExcel<T>(opts: { title: string; columns: ExportColumn<T>[]; rows: T[]; fileName: string }) {
+  const aoa = [opts.columns.map((c) => c.header), ...opts.rows.map((r) => opts.columns.map((c) => c.value(r) ?? ''))]
+  const ws = XLSX.utils.aoa_to_sheet(aoa)
+  ws['!cols'] = opts.columns.map((c) => ({ wch: Math.max(12, c.header.length + 2) }))
+  const wb = XLSX.utils.book_new()
+  XLSX.utils.book_append_sheet(wb, ws, opts.title.slice(0, 31))
+  XLSX.writeFile(wb, `${opts.fileName}.xlsx`)
 }

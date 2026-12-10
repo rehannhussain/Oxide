@@ -12,7 +12,7 @@ import type { Shop } from '@/features/auth/types'
 import { PageHeader } from '@/components/layout/AppShell'
 import { ListToolbar, Pager, SortHeader } from '@/components/ListToolbar'
 import { useListState } from '@/hooks/useListState'
-import { exportCsv, exportPdf, type ExportColumn } from '@/lib/export'
+import { exportExcel, exportPdf, type ExportColumn } from '@/lib/export'
 import { Card } from '@/components/ui/card'
 import { Table, TBody, TD, TH, THead, TR } from '@/components/ui/table'
 import { Badge } from '@/components/ui/badge'
@@ -109,7 +109,7 @@ export function ShopsPage() {
             placeholder="Search by name or code"
             canExport
             canPrint
-            onExcel={async () => exportCsv({ columns: COLUMNS, rows: await allRows(), fileName: 'shops' })}
+            onExcel={async () => exportExcel({ title: 'Shops', columns: COLUMNS, rows: await allRows(), fileName: 'shops' })}
             onPdf={async () => exportPdf({ title: 'Shops', columns: COLUMNS, rows: await allRows(), fileName: 'shops' })}
           />
         </div>

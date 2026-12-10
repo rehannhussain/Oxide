@@ -34,6 +34,7 @@ export interface ShopSettings {
   shop_id: string
   currency: string
   session_timeout_minutes: number
+  default_tax_pct: number
 }
 
 export interface AuthState {

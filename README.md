@@ -3,7 +3,7 @@
 Multi-shop inventory and trading management with a bilingual (English / Urdu / Roman Urdu) voice assistant.
 Each shop is its own business: its users, masters, transactions and reports are fully isolated by Postgres Row Level Security.
 
-**Status:** Phase 1 (Foundation) done: username login, shops, users, roles and the permission matrix, RLS, app shell.
+**Status:** Phases 1–2 done: username login, shops, users, roles and permission matrix, RLS, app shell; masters (items with per-godown thresholds and images, categories, UoM, suppliers, customers, godowns, sub-locations), Excel import/export, settings.
 The full setup and deployment guide is written in Phase 8.
 
 ## Stack

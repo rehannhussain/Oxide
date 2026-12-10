@@ -4,7 +4,7 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { toast } from 'sonner'
-import { KeyRound, LockOpen, Pencil, Plus, ShieldCheck } from 'lucide-react'
+import { KeyRound, LockOpen, Pencil, Plus, ShieldCheck, Warehouse } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
 import { callFunction, unwrap } from '@/lib/api'
 import { useAuth } from '@/features/auth/AuthProvider'
@@ -13,7 +13,7 @@ import { passwordRule } from '@/features/auth/ChangePasswordForm'
 import { PageHeader } from '@/components/layout/AppShell'
 import { ListToolbar, Pager, SortHeader } from '@/components/ListToolbar'
 import { useListState } from '@/hooks/useListState'
-import { exportCsv, exportPdf, type ExportColumn } from '@/lib/export'
+import { exportExcel, exportPdf, type ExportColumn } from '@/lib/export'
 import { Card } from '@/components/ui/card'
 import { Table, TBody, TD, TH, THead, TR } from '@/components/ui/table'
 import { Badge } from '@/components/ui/badge'
@@ -26,6 +26,8 @@ import { Switch } from '@/components/ui/switch'
 import { formatDateTime } from '@/lib/utils'
 import { fetchRoleKeys, useInterfaces, useRoles, type Role } from './queries'
 import { PermissionMatrix, permKey } from './PermissionMatrix'
+import { useGodowns } from '@/features/masters/lookups'
+import { Checkbox } from '@/components/ui/checkbox'
 
 type UserRow = Profile & { roles: { name: string } | null }
 
@@ -57,6 +59,7 @@ export function UsersPage() {
   const [editing, setEditing] = useState<UserRow | null>(null)
   const [resetting, setResetting] = useState<UserRow | null>(null)
   const [overriding, setOverriding] = useState<UserRow | null>(null)
+  const [godownUser, setGodownUser] = useState<UserRow | null>(null)
   const qc = useQueryClient()
   const { data: roles = [] } = useRoles()
 
@@ -113,7 +116,7 @@ export function UsersPage() {
             }
             canExport={can('users', 'export')}
             canPrint={can('users', 'print')}
-            onExcel={async () => exportCsv({ columns: COLUMNS, rows: await allRows(), fileName: 'users' })}
+            onExcel={async () => exportExcel({ title: 'Users', columns: COLUMNS, rows: await allRows(), fileName: 'users' })}
             onPdf={async () => exportPdf({ title: 'Users', shopName: shop.name, columns: COLUMNS, rows: await allRows(), fileName: 'users' })}
           />
         </div>
@@ -143,7 +146,10 @@ export function UsersPage() {
                     <div className="flex justify-end gap-1">
                       <Button size="sm" variant="ghost" title="Edit" aria-label={`Edit ${u.username}`} onClick={() => setEditing(u)}><Pencil className="h-4 w-4" /></Button>
                       {u.level === 'user' && (
-                        <Button size="sm" variant="ghost" title="Permission overrides" aria-label={`Permissions of ${u.username}`} onClick={() => setOverriding(u)}><ShieldCheck className="h-4 w-4" /></Button>
+                        <>
+                          <Button size="sm" variant="ghost" title="Permission overrides" aria-label={`Permissions of ${u.username}`} onClick={() => setOverriding(u)}><ShieldCheck className="h-4 w-4" /></Button>
+                          <Button size="sm" variant="ghost" title="Godown access" aria-label={`Godowns of ${u.username}`} onClick={() => setGodownUser(u)}><Warehouse className="h-4 w-4" /></Button>
+                        </>
                       )}
                       <Button size="sm" variant="ghost" title="Reset password" aria-label={`Reset password of ${u.username}`} onClick={() => setResetting(u)}><KeyRound className="h-4 w-4" /></Button>
                       {u.is_locked && (
@@ -163,6 +169,7 @@ export function UsersPage() {
       {editing && <EditUserDialog user={editing} roles={roles} onClose={() => setEditing(null)} />}
       {resetting && <ResetPasswordDialog user={resetting} onClose={() => setResetting(null)} />}
       {overriding && <OverridesDialog user={overriding} onClose={() => setOverriding(null)} />}
+      {godownUser && <GodownAccessDialog user={godownUser} onClose={() => setGodownUser(null)} />}
     </div>
   )
 }
@@ -360,6 +367,73 @@ function OverridesDialog({ user, onClose }: { user: UserRow; onClose: () => void
             <Button onClick={() => save.mutate()} disabled={!roleKeys || save.isPending}>Save overrides</Button>
           </div>
         </div>
+      </DialogContent>
+    </Dialog>
+  )
+}
+
+function GodownAccessDialog({ user, onClose }: { user: UserRow; onClose: () => void }) {
+  const { data: godowns = [] } = useGodowns()
+  const [selected, setSelected] = useState<Set<string> | null>(null)
+  const [restricted, setRestricted] = useState(false)
+
+  useEffect(() => {
+    supabase.from('user_godowns').select('godown_id').eq('user_id', user.id).then(({ data, error }) => {
+      if (error) return toast.error(error.message)
+      setSelected(new Set((data ?? []).map((r) => r.godown_id)))
+      setRestricted((data ?? []).length > 0)
+    })
+  }, [user])
+
+  const save = useMutation({
+    mutationFn: async () => {
+      unwrap(await supabase.from('user_godowns').delete().eq('user_id', user.id))
+      if (restricted && selected!.size) {
+        unwrap(await supabase.from('user_godowns').insert([...selected!].map((g) => ({ user_id: user.id, shop_id: user.shop_id, godown_id: g }))))
+      }
+    },
+    onSuccess: () => {
+      toast.success(restricted ? 'Godown access saved' : `${user.username} can use all godowns`)
+      onClose()
+    },
+    onError: (e) => toast.error((e as Error).message),
+  })
+
+  return (
+    <Dialog open onOpenChange={(o) => !o && onClose()}>
+      <DialogContent>
+        <DialogTitle>Godown access for {user.full_name}</DialogTitle>
+        {!selected ? (
+          <p className="py-6 text-center text-slate-400">Loading…</p>
+        ) : (
+          <div className="space-y-3">
+            <label className="flex items-center gap-3 text-sm"><Switch checked={restricted} onCheckedChange={setRestricted} /> Only allow selected godowns</label>
+            {restricted && (
+              <div className="space-y-2 rounded border border-slate-200 p-3">
+                {godowns.length === 0 && <p className="text-sm text-slate-500">No godowns yet.</p>}
+                {godowns.map((g) => (
+                  <label key={g.id} className="flex items-center gap-2 text-sm">
+                    <Checkbox
+                      checked={selected.has(g.id)}
+                      onCheckedChange={(c) => {
+                        const next = new Set(selected)
+                        if (c === true) next.add(g.id)
+                        else next.delete(g.id)
+                        setSelected(next)
+                      }}
+                    />
+                    {g.code} – {g.name}
+                  </label>
+                ))}
+              </div>
+            )}
+            <p className="text-xs text-slate-500">Without a restriction the user can work in every godown of the shop.</p>
+            <div className="flex justify-end gap-2">
+              <Button variant="outline" onClick={onClose}>Cancel</Button>
+              <Button disabled={save.isPending || (restricted && selected.size === 0)} onClick={() => save.mutate()}>Save</Button>
+            </div>
+          </div>
+        )}
       </DialogContent>
     </Dialog>
   )
