@@ -1,32 +1,56 @@
-# React + TypeScript + Vite
+# ShopStock ERP
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Multi-shop inventory and trading management with a bilingual (English / Urdu / Roman Urdu) voice assistant.
+Each shop is its own business: its users, masters, transactions and reports are fully isolated by Postgres Row Level Security.
 
-Currently, two official plugins are available:
+**Status:** Phase 1 (Foundation) done: username login, shops, users, roles and the permission matrix, RLS, app shell.
+The full setup and deployment guide is written in Phase 8.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Stack
 
-## React Compiler
+React 18 + TypeScript + Vite, Tailwind CSS, shadcn-style components, React Router, TanStack Query, React Hook Form + Zod.
+Supabase (Postgres, Auth, RLS, Storage, Edge Functions). Tests: Vitest + Testing Library, pgTAP, Playwright.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Run locally
 
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```bash
+npm install
+npx supabase start                 # needs Docker
+cp .env.example .env.local         # then paste the anon key printed by `npx supabase status`
+npx supabase functions serve       # Edge Functions (auth-login, admin-users)
+npm run dev                        # http://127.0.0.1:5173
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+### Create the first Super Admin
+
+```bash
+SUPABASE_URL=http://127.0.0.1:54321 \
+SUPABASE_SERVICE_ROLE_KEY=<service_role key from `npx supabase status`> \
+node scripts/create-super-admin.mjs owner 'YourPass123' "System Owner"
+```
+
+Sign in as `owner`, open a shop under **Shops**, and create its first Shop Admin there.
+
+## Tests
+
+```bash
+npx supabase test db   # pgTAP: cross-shop isolation, RLS, permission and admin functions
+npm test               # Vitest: UI and permission logic
+```
+
+## Environment variables
+
+| Name | Where | Purpose |
+| --- | --- | --- |
+| `VITE_SUPABASE_URL` | frontend | Supabase API URL |
+| `VITE_SUPABASE_ANON_KEY` | frontend | Public anon key |
+| `OPENROUTER_API_KEY` | Edge Function secret | Voice assistant (Phase 7). Never in the frontend |
+| `OPENROUTER_MODEL` | Edge Function secret | Primary free model with tool calling |
+| `OPENROUTER_FALLBACK_MODEL` | Edge Function secret | Defaults to `openrouter/free` |
+
+## Security model
+
+* Usernames map to internal emails (`username@shopstock.local`); users never need a real email.
+* Login goes through the `auth-login` Edge Function: 5 failed attempts lock the account (an admin unlocks it), suspended shops cannot sign in, and every attempt is written to `login_audit`.
+* Every table has RLS. `has_perm(interface, action)` applies the user's role plus per-user overrides; Shop Admins have all rights in their own shop only.
+* Database changes only through `supabase/migrations/`.

@@ -1,0 +1,50 @@
+import { Route, Routes } from 'react-router-dom'
+import { AppShell } from '@/components/layout/AppShell'
+import { RequireAuth, RequirePerm, RequireSuperAdmin } from '@/features/auth/guards'
+import { LoginPage } from '@/pages/LoginPage'
+import { ForceChangePasswordPage } from '@/pages/ForceChangePasswordPage'
+import { ProfilePage } from '@/pages/ProfilePage'
+import { HomeRedirect } from '@/pages/HomeRedirect'
+import { AccessDeniedPage } from '@/pages/AccessDeniedPage'
+import { ComingSoonPage } from '@/pages/ComingSoonPage'
+import { ShopsPage } from '@/features/admin/ShopsPage'
+import { UsersPage } from '@/features/admin/UsersPage'
+import { RolesPage } from '@/features/admin/RolesPage'
+import { LoginAuditPage } from '@/features/admin/LoginAuditPage'
+import { ALL_NAV_ITEMS } from '@/lib/nav'
+
+/** Screens built so far. Everything else in the nav shows a "built in Phase N" placeholder. */
+const BUILT: Record<string, React.ReactNode> = {
+  users: <UsersPage />,
+  roles: <RolesPage />,
+  login_audit: <LoginAuditPage />,
+}
+
+export default function App() {
+  return (
+    <Routes>
+      <Route path="/login" element={<LoginPage />} />
+      <Route path="/change-password" element={<ForceChangePasswordPage />} />
+      <Route element={<RequireAuth />}>
+        <Route element={<AppShell />}>
+          <Route index element={<HomeRedirect />} />
+          <Route path="/profile" element={<ProfilePage />} />
+          <Route path="/system/shops" element={<RequireSuperAdmin><ShopsPage /></RequireSuperAdmin>} />
+          {ALL_NAV_ITEMS.map((item) => (
+            <Route
+              key={item.path}
+              path={item.path}
+              element={
+                <RequirePerm iface={item.iface}>
+                  {BUILT[item.iface] ?? <ComingSoonPage title={item.label} phase={item.phase} />}
+                </RequirePerm>
+              }
+            />
+          ))}
+          <Route path="/access-denied" element={<AccessDeniedPage />} />
+          <Route path="*" element={<HomeRedirect />} />
+        </Route>
+      </Route>
+    </Routes>
+  )
+}
