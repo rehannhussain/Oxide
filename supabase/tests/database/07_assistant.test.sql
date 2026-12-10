@@ -139,6 +139,10 @@ select is(public._ai_resolve('item', 'cotton cloth') ->> 'status', 'ambiguous', 
 select is(jsonb_array_length(public._ai_resolve('item', 'cotton cloth') -> 'choices'), 2, 'both choices offered');
 select is(public._ai_resolve('item', 'cotton cloth red') ->> 'code', 'CC-RD', 'a fuller name picks one');
 select is(public._ai_resolve('item', 'zebra crossing') ->> 'status', 'not_found', 'nothing is invented');
+select isnt(public._ai_resolve('item', 'cotton candy') ->> 'status', 'ok', 'a name that only half matches is never picked on its own');
+select is(public._ai_resolve('customer', 'ali garments') ->> 'status', 'ambiguous', 'a different party with one word in common is offered, not picked');
+select is(public.ai_create_draft_sales_invoice(jsonb_build_object('godown', 'G1',
+  'lines', jsonb_build_array(jsonb_build_object('item', 'cotton candy', 'qty', 1)))) ->> 'status', 'need_info', 'no draft from a half-matching item');
 select is(public._ai_resolve('customer', 'ali') ->> 'code', 'CA1', 'customer by part of the name');
 select is(public._ai_resolve('godown', 'second') ->> 'code', 'G2', 'godown by name');
 
