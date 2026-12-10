@@ -3,7 +3,7 @@
 Multi-shop inventory and trading management with a bilingual (English / Urdu / Roman Urdu) voice assistant.
 Each shop is its own business: its users, masters, transactions and reports are fully isolated by Postgres Row Level Security.
 
-**Status:** Phases 1–2 done: username login, shops, users, roles and permission matrix, RLS, app shell; masters (items with per-godown thresholds and images, categories, UoM, suppliers, customers, godowns, sub-locations), Excel import/export, settings.
+**Status:** Phases 1–3 done: username login, shops, users, roles and permission matrix, RLS, app shell; masters (items with per-godown thresholds and images, categories, UoM, suppliers, customers, godowns, sub-locations), Excel import/export, settings; GRN and purchase return with posting, stock ledger, moving average cost, supplier ledger, current stock report.
 The full setup and deployment guide is written in Phase 8.
 
 ## Stack
@@ -36,7 +36,12 @@ Sign in as `owner`, open a shop under **Shops**, and create its first Shop Admin
 ```bash
 npx supabase test db   # pgTAP: cross-shop isolation, RLS, permission and admin functions
 npm test               # Vitest: UI and permission logic
+scripts/test-concurrency.sh 30   # parallel posting: no duplicate numbers, balances add up
 ```
+
+Shop Admins can call `select * from check_balances('<shop id>')` to compare stock balances,
+average cost and supplier postings with the ledgers, and `select rebuild_stock('<shop id>')` to
+rebuild balances from the stock ledger.
 
 ## Environment variables
 
@@ -53,4 +58,5 @@ npm test               # Vitest: UI and permission logic
 * Usernames map to internal emails (`username@shopstock.local`); users never need a real email.
 * Login goes through the `auth-login` Edge Function: 5 failed attempts lock the account (an admin unlocks it), suspended shops cannot sign in, and every attempt is written to `login_audit`.
 * Every table has RLS. `has_perm(interface, action)` applies the user's role plus per-user overrides; Shop Admins have all rights in their own shop only.
+* Documents are edited as drafts under RLS. Posting (`post_grn`, `post_purchase_return`) runs in one transaction, checks Post rights, shop and godown access, and is the only way stock, cost and ledgers change. Posted and cancelled documents are read-only, enforced by triggers as well as RLS; documents are never deleted.
 * Database changes only through `supabase/migrations/`.

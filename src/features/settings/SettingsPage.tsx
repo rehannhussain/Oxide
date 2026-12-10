@@ -32,6 +32,8 @@ const schema = z.object({
   currency: z.string().trim().toUpperCase().regex(/^[A-Z]{3}$/, '3-letter code, e.g. PKR'),
   default_tax_pct: z.coerce.number().min(0).max(100),
   allow_negative_stock: z.boolean(),
+  cost_includes_tax: z.boolean(),
+  freight_in_cost: z.boolean(),
   low_stock_email_enabled: z.boolean(),
   low_stock_email_to: z.union([z.literal(''), z.string().trim().email('Not a valid email')]),
   session_timeout_minutes: z.coerce.number().int().min(5, 'At least 5 minutes').max(480, 'At most 480 minutes'),
@@ -67,6 +69,7 @@ export function SettingsPage() {
     reset({
       name: sh.name, address: sh.address ?? '', phone: sh.phone ?? '', ntn: sh.ntn ?? '', strn: sh.strn ?? '',
       currency: s.currency, default_tax_pct: s.default_tax_pct, allow_negative_stock: s.allow_negative_stock,
+      cost_includes_tax: s.cost_includes_tax, freight_in_cost: s.freight_in_cost,
       low_stock_email_enabled: s.low_stock_email_enabled, low_stock_email_to: s.low_stock_email_to ?? '',
       session_timeout_minutes: s.session_timeout_minutes, fy_start_month: s.fy_start_month,
       prefixes: Object.fromEntries(DOC_TYPES.map(([k]) => [k, s.doc_type_prefixes?.[k] ?? k])),
@@ -79,6 +82,7 @@ export function SettingsPage() {
     if (a.error) return void toast.error(a.error.message)
     const b = await supabase.from('settings').update({
       currency: v.currency, default_tax_pct: v.default_tax_pct, allow_negative_stock: v.allow_negative_stock,
+      cost_includes_tax: v.cost_includes_tax, freight_in_cost: v.freight_in_cost,
       low_stock_email_enabled: v.low_stock_email_enabled, low_stock_email_to: v.low_stock_email_to || null,
       session_timeout_minutes: v.session_timeout_minutes, fy_start_month: v.fy_start_month, doc_type_prefixes: v.prefixes,
     }).eq('shop_id', shop!.id)
@@ -112,7 +116,7 @@ export function SettingsPage() {
       {errors[name] && <p className="text-xs text-danger">{errors[name]?.message as string}</p>}
     </div>
   )
-  const toggle = (name: 'allow_negative_stock' | 'low_stock_email_enabled', label: string, hint: string) => (
+  const toggle = (name: 'allow_negative_stock' | 'cost_includes_tax' | 'freight_in_cost' | 'low_stock_email_enabled', label: string, hint: string) => (
     <label className="flex items-start gap-3 text-sm">
       <Switch checked={Boolean(watch(name))} onCheckedChange={(c) => setValue(name, c, { shouldDirty: true })} disabled={!editable} aria-label={label} className="mt-0.5" />
       <span><span className="font-medium">{label}</span><span className="block text-xs text-slate-500">{hint}</span></span>
@@ -180,6 +184,8 @@ export function SettingsPage() {
                 </NativeSelect>
               </div>
               <div className="sm:col-span-3">{toggle('allow_negative_stock', 'Allow negative stock', 'Off (recommended): a sale or transfer is blocked when there is not enough stock.')}</div>
+              <div className="sm:col-span-3">{toggle('freight_in_cost', 'Add GRN freight to item cost', 'On: freight on a GRN is spread over its lines by value and raises the average cost.')}</div>
+              <div className="sm:col-span-3">{toggle('cost_includes_tax', 'Include purchase tax in item cost', 'Off (usual when input tax is claimed back): cost is the price after discount, before tax.')}</div>
             </CardContent>
           </Card>
 

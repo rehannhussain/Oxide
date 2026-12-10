@@ -34,7 +34,7 @@ async function loadState(userId: string): Promise<AuthState> {
   const [shopRes, settingsRes, roleRes, permRes] = await Promise.all([
     shopId ? supabase.from('shops').select('*').eq('id', shopId).maybeSingle<Shop>() : Promise.resolve({ data: null }),
     shopId
-      ? supabase.from('settings').select('shop_id, currency, session_timeout_minutes, default_tax_pct').eq('shop_id', shopId).maybeSingle<ShopSettings>()
+      ? supabase.from('settings').select('shop_id, currency, session_timeout_minutes, default_tax_pct, allow_negative_stock').eq('shop_id', shopId).maybeSingle<ShopSettings>()
       : Promise.resolve({ data: null }),
     profile.role_id ? supabase.from('roles').select('name').eq('id', profile.role_id).maybeSingle() : Promise.resolve({ data: null }),
     supabase.rpc('my_permissions'),

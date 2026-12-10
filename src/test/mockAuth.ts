@@ -9,7 +9,7 @@ export function mockAuth(over: { permissions?: PermissionSet; level?: 'super_adm
     userId: 'u1',
     profile: { id: 'u1', username: 'ali', full_name: 'Ali', level, shop_id: 's1', role_id: 'r1', active_shop_id: null, is_active: true, is_locked: false, must_change_password: false, last_login_at: null },
     shop: over.withShop === false ? null : { id: 's1', code: 'SAD', name: 'Sadar Traders', status: 'active' },
-    settings: { shop_id: 's1', currency: 'PKR', session_timeout_minutes: 30, default_tax_pct: 0 },
+    settings: { shop_id: 's1', currency: 'PKR', session_timeout_minutes: 30, default_tax_pct: 0, allow_negative_stock: false },
     roleName: 'Store Keeper',
     permissions,
     isSuperAdmin: level === 'super_admin',

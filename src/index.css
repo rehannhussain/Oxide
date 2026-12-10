@@ -18,6 +18,12 @@
 html, body, #root { height: 100%; }
 body { @apply bg-surface text-slate-800 font-sans antialiased; }
 
+.print-only { display: none; }
 @media print {
+  @page { size: A4; margin: 12mm; }
   .no-print { display: none !important; }
+  .print-only { display: block !important; }
+  [data-sonner-toaster] { display: none !important; }
+  html, body, #root { height: auto; background: white; }
+  main { overflow: visible !important; padding: 0 !important; }
 }

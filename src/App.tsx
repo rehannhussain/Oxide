@@ -16,6 +16,10 @@ import { CategoriesPage, GodownsPage, SubLocationsPage, UomsPage } from '@/featu
 import { CustomersPage, SuppliersPage } from '@/features/masters/PartiesPages'
 import { ItemsPage } from '@/features/masters/ItemsPage'
 import { SettingsPage } from '@/features/settings/SettingsPage'
+import { GrnListPage, PurchaseReturnListPage } from '@/features/purchase/PurchaseLists'
+import { GrnFormPage } from '@/features/purchase/GrnFormPage'
+import { PurchaseReturnFormPage } from '@/features/purchase/PurchaseReturnFormPage'
+import { CurrentStockPage } from '@/features/reports/CurrentStockPage'
 
 /** Screens built so far. Everything else in the nav shows a "built in Phase N" placeholder. */
 const BUILT: Record<string, React.ReactNode> = {
@@ -30,6 +34,9 @@ const BUILT: Record<string, React.ReactNode> = {
   godowns: <GodownsPage />,
   sub_locations: <SubLocationsPage />,
   settings: <SettingsPage />,
+  grn: <GrnListPage />,
+  purchase_return: <PurchaseReturnListPage />,
+  rpt_current_stock: <CurrentStockPage />,
 }
 
 export default function App() {
@@ -53,6 +60,8 @@ export default function App() {
               }
             />
           ))}
+          <Route path="/txn/grn/:id" element={<RequirePerm iface="grn"><GrnFormPage /></RequirePerm>} />
+          <Route path="/txn/purchase-returns/:id" element={<RequirePerm iface="purchase_return"><PurchaseReturnFormPage /></RequirePerm>} />
           <Route path="/access-denied" element={<AccessDeniedPage />} />
           <Route path="*" element={<HomeRedirect />} />
         </Route>
