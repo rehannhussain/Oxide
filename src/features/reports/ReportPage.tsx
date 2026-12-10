@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { useAuth } from '@/features/auth/AuthProvider'
 import { PageHeader } from '@/components/layout/AppShell'
 import { ListToolbar } from '@/components/ListToolbar'
@@ -49,9 +49,14 @@ export const isoToday = () => {
 export const monthStart = () => `${isoToday().slice(0, 8)}01`
 
 /** Date-range filter state shared by most reports. */
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/
+/** Date range filter; ?from=&to= in the URL (e.g. from the assistant) set the starting range. */
 export function useDateRange(from = monthStart(), to = isoToday()) {
-  const [f, setF] = useState(from)
-  const [t, setT] = useState(to)
+  const [params] = useSearchParams()
+  const pf = params.get('from')
+  const pt = params.get('to')
+  const [f, setF] = useState(pf && DATE_RE.test(pf) ? pf : from)
+  const [t, setT] = useState(pt && DATE_RE.test(pt) ? pt : to)
   return {
     from: f, to: t,
     controls: (
@@ -94,7 +99,8 @@ export function ReportPage<T>({ iface, title, description, subtitle, filters, co
   before?: React.ReactNode
 }) {
   const { shop, can } = useAuth()
-  const [search, setSearch] = useState('')
+  const [urlParams] = useSearchParams()
+  const [search, setSearch] = useState(urlParams.get('q') ?? '')
   const shown = useMemo(() => {
     const term = search.trim().toLowerCase()
     return (rows ?? []).filter((r) => !term || searchText(r).toLowerCase().includes(term))

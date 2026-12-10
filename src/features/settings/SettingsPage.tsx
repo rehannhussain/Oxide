@@ -6,7 +6,7 @@ import { z } from 'zod'
 import { toast } from 'sonner'
 import { ImagePlus } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
-import { unwrap } from '@/lib/api'
+import { callFunction, unwrap } from '@/lib/api'
 import { useAuth } from '@/features/auth/AuthProvider'
 import { PageHeader } from '@/components/layout/AppShell'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
@@ -39,6 +39,11 @@ const schema = z.object({
   session_timeout_minutes: z.coerce.number().int().min(5, 'At least 5 minutes').max(480, 'At most 480 minutes'),
   fy_start_month: z.coerce.number().int().min(1).max(12),
   prefixes: z.record(z.string(), prefix),
+  voice_enabled: z.boolean(),
+  voice_speak_replies: z.boolean(),
+  voice_default_lang: z.enum(['en-US', 'ur-PK']),
+  openrouter_model: z.string(),
+  openrouter_fallback_model: z.string().min(1),
 }).refine((v) => !v.low_stock_email_enabled || v.low_stock_email_to !== '', { path: ['low_stock_email_to'], message: 'Enter the email that receives the alert' })
 type FormValues = z.infer<typeof schema>
 
@@ -73,6 +78,8 @@ export function SettingsPage() {
       low_stock_email_enabled: s.low_stock_email_enabled, low_stock_email_to: s.low_stock_email_to ?? '',
       session_timeout_minutes: s.session_timeout_minutes, fy_start_month: s.fy_start_month,
       prefixes: Object.fromEntries(DOC_TYPES.map(([k]) => [k, s.doc_type_prefixes?.[k] ?? k])),
+      voice_enabled: s.voice_enabled, voice_speak_replies: s.voice_speak_replies, voice_default_lang: s.voice_default_lang,
+      openrouter_model: s.openrouter_model ?? '', openrouter_fallback_model: s.openrouter_fallback_model,
     })
     if (sh.logo_path) supabase.storage.from('shop-files').createSignedUrl(sh.logo_path, 3600).then(({ data: u }) => setLogoUrl(u?.signedUrl ?? null))
   }, [data, reset])
@@ -85,10 +92,13 @@ export function SettingsPage() {
       cost_includes_tax: v.cost_includes_tax, freight_in_cost: v.freight_in_cost,
       low_stock_email_enabled: v.low_stock_email_enabled, low_stock_email_to: v.low_stock_email_to || null,
       session_timeout_minutes: v.session_timeout_minutes, fy_start_month: v.fy_start_month, doc_type_prefixes: v.prefixes,
+      voice_enabled: v.voice_enabled, voice_speak_replies: v.voice_speak_replies, voice_default_lang: v.voice_default_lang,
+      openrouter_model: v.openrouter_model || null, openrouter_fallback_model: v.openrouter_fallback_model,
     }).eq('shop_id', shop!.id)
     if (b.error) return void toast.error(b.error.message)
     toast.success('Settings saved')
     qc.invalidateQueries({ queryKey: ['settings'] })
+    qc.invalidateQueries({ queryKey: ['ai_context'] })
     await refresh()
   }
 
@@ -116,7 +126,7 @@ export function SettingsPage() {
       {errors[name] && <p className="text-xs text-danger">{errors[name]?.message as string}</p>}
     </div>
   )
-  const toggle = (name: 'allow_negative_stock' | 'cost_includes_tax' | 'freight_in_cost' | 'low_stock_email_enabled', label: string, hint: string) => (
+  const toggle = (name: 'allow_negative_stock' | 'cost_includes_tax' | 'freight_in_cost' | 'low_stock_email_enabled' | 'voice_enabled' | 'voice_speak_replies', label: string, hint: string) => (
     <label className="flex items-start gap-3 text-sm">
       <Switch checked={Boolean(watch(name))} onCheckedChange={(c) => setValue(name, c, { shouldDirty: true })} disabled={!editable} aria-label={label} className="mt-0.5" />
       <span><span className="font-medium">{label}</span><span className="block text-xs text-slate-500">{hint}</span></span>
@@ -192,9 +202,30 @@ export function SettingsPage() {
           <Card>
             <CardHeader><CardTitle>Alerts and security</CardTitle></CardHeader>
             <CardContent className="grid gap-4 sm:grid-cols-2">
-              <div className="sm:col-span-2">{toggle('low_stock_email_enabled', 'Daily low-stock email', 'Sends one email a day listing items at or below their minimum level (set up in Phase 6).')}</div>
+              <div className="sm:col-span-2">{toggle('low_stock_email_enabled', 'Daily low-stock email', 'Sends one email a day listing items at or below their minimum level. Sending is not switched on yet.')}</div>
               {f('low_stock_email_to', 'Send low-stock email to', { type: 'email' })}
               {f('session_timeout_minutes', 'Log out after inactivity (minutes)', { type: 'number', step: '1' })}
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader><CardTitle>Voice assistant</CardTitle>
+              <CardDescription>The Ask button in the top bar. Who may use it on which screen is set by the Voice right in Roles &amp; Permissions. It only reads data, opens screens and saves drafts.</CardDescription></CardHeader>
+            <CardContent className="grid gap-4 sm:grid-cols-2">
+              <div className="sm:col-span-2">{toggle('voice_enabled', 'Assistant on for this shop', 'Off hides the Ask button for everyone in this shop.')}</div>
+              <div className="sm:col-span-2">{toggle('voice_speak_replies', 'Speak replies by default', 'Each user can still turn speaking on or off in the panel.')}</div>
+              <div className="space-y-1">
+                <Label htmlFor="s_lang">Default speech language</Label>
+                <NativeSelect id="s_lang" {...register('voice_default_lang')}>
+                  <option value="en-US">English (en-US)</option>
+                  <option value="ur-PK">Urdu (ur-PK)</option>
+                </NativeSelect>
+              </div>
+              <div />
+              <ModelSelect id="s_model" label="Model" hint="Free models with tool calling only, so nothing is ever billed. Empty = the server default."
+                value={watch('openrouter_model')} onChange={(v) => setValue('openrouter_model', v, { shouldDirty: true })} allowDefault disabled={!editable} />
+              <ModelSelect id="s_fallback" label="Fallback model" hint="Used once when the main model is busy."
+                value={watch('openrouter_fallback_model')} onChange={(v) => setValue('openrouter_fallback_model', v, { shouldDirty: true })} disabled={!editable} />
             </CardContent>
           </Card>
         </fieldset>
@@ -204,6 +235,31 @@ export function SettingsPage() {
           </div>
         )}
       </form>
+    </div>
+  )
+}
+
+/** Picks from OpenRouter's free tool-calling models, listed by the assistant function. */
+function ModelSelect({ id, label, hint, value, onChange, allowDefault, disabled }: {
+  id: string; label: string; hint: string; value: string; onChange: (v: string) => void; allowDefault?: boolean; disabled?: boolean
+}) {
+  const { data, error } = useQuery({
+    queryKey: ['free_models'],
+    staleTime: 3600_000,
+    retry: false,
+    queryFn: async () => (await callFunction<{ models: { id: string; name: string }[] }>('assistant', { action: 'models' })).models,
+  })
+  const models = data ?? []
+  const known = !value || models.some((m) => m.id === value)
+  return (
+    <div className="space-y-1">
+      <Label htmlFor={id}>{label}</Label>
+      <NativeSelect id={id} value={value} onChange={(e) => onChange(e.target.value)} disabled={disabled}>
+        {allowDefault && <option value="">Server default</option>}
+        {!known && <option value={value}>{value}</option>}
+        {models.map((m) => <option key={m.id} value={m.id}>{m.name} ({m.id})</option>)}
+      </NativeSelect>
+      <p className="text-xs text-slate-500">{error ? `Could not load the model list: ${(error as Error).message}` : hint}</p>
     </div>
   )
 }

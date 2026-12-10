@@ -1,9 +1,9 @@
 import { Link } from 'react-router-dom'
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu'
-import { ChevronDown, LogOut, Menu, Mic, UserRound } from 'lucide-react'
+import { ChevronDown, LogOut, Menu, UserRound } from 'lucide-react'
 import { useAuth } from '@/features/auth/AuthProvider'
 import { ShopSwitcher } from '@/features/admin/ShopSwitcher'
-import { Button } from '@/components/ui/button'
+import { AssistantPanel } from '@/features/assistant/AssistantPanel'
 import { AlertsBell } from '@/features/dashboard/AlertsBell'
 
 const LEVEL_LABEL = { super_admin: 'Super Admin', shop_admin: 'Shop Admin', user: '' } as const
@@ -20,10 +20,7 @@ export function TopBar({ onMenu }: { onMenu: () => void }) {
       </button>
       {isSuperAdmin && <ShopSwitcher />}
       <div className="flex-1" />
-      {/* The voice assistant panel arrives in Phase 7. */}
-      <Button variant="outline" size="sm" disabled title="Voice assistant arrives in Phase 7">
-        <Mic className="h-4 w-4" /> Ask
-      </Button>
+      <AssistantPanel />
       <AlertsBell />
       <DropdownMenu.Root>
         <DropdownMenu.Trigger className="flex items-center gap-2 rounded-md px-2 py-1 hover:bg-slate-100" aria-label="User menu">

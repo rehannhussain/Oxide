@@ -11,6 +11,7 @@ import { ShopsPage } from '@/features/admin/ShopsPage'
 import { UsersPage } from '@/features/admin/UsersPage'
 import { RolesPage } from '@/features/admin/RolesPage'
 import { LoginAuditPage } from '@/features/admin/LoginAuditPage'
+import { AssistantLogPage } from '@/features/admin/AssistantLogPage'
 import { ALL_NAV_ITEMS } from '@/lib/nav'
 import { CategoriesPage, GodownsPage, SubLocationsPage, UomsPage } from '@/features/masters/SimpleMasters'
 import { CustomersPage, SuppliersPage } from '@/features/masters/PartiesPages'
@@ -38,6 +39,7 @@ const BUILT: Record<string, React.ReactNode> = {
   users: <UsersPage />,
   roles: <RolesPage />,
   login_audit: <LoginAuditPage />,
+  assistant_log: <AssistantLogPage />,
   items: <ItemsPage />,
   categories: <CategoriesPage />,
   uoms: <UomsPage />,
