@@ -23,6 +23,12 @@ import { CurrentStockPage } from '@/features/reports/CurrentStockPage'
 import { SalesInvoiceListPage, SalesReturnListPage } from '@/features/sales/SalesLists'
 import { SalesInvoiceFormPage } from '@/features/sales/SalesInvoiceFormPage'
 import { SalesReturnFormPage } from '@/features/sales/SalesReturnFormPage'
+import { AdjustmentListPage, TransferListPage } from '@/features/stock/StockLists'
+import { StockTransferFormPage } from '@/features/stock/StockTransferFormPage'
+import { StockAdjustmentFormPage } from '@/features/stock/StockAdjustmentFormPage'
+import { CustomerReceiptListPage, SupplierPaymentListPage } from '@/features/money/MoneyLists'
+import { CustomerReceiptFormPage, SupplierPaymentFormPage } from '@/features/money/MoneyDocFormPage'
+import { CustomerLedgerPage, PayablesAgingPage, ReceivablesAgingPage, SupplierLedgerPage } from '@/features/reports/PartyReports'
 
 /** Screens built so far. Everything else in the nav shows a "built in Phase N" placeholder. */
 const BUILT: Record<string, React.ReactNode> = {
@@ -42,6 +48,14 @@ const BUILT: Record<string, React.ReactNode> = {
   rpt_current_stock: <CurrentStockPage />,
   sales_invoice: <SalesInvoiceListPage />,
   sales_return: <SalesReturnListPage />,
+  stock_transfer: <TransferListPage />,
+  stock_adjustment: <AdjustmentListPage />,
+  supplier_payment: <SupplierPaymentListPage />,
+  customer_receipt: <CustomerReceiptListPage />,
+  rpt_supplier_ledger: <SupplierLedgerPage />,
+  rpt_payables_aging: <PayablesAgingPage />,
+  rpt_customer_ledger: <CustomerLedgerPage />,
+  rpt_receivables_aging: <ReceivablesAgingPage />,
 }
 
 export default function App() {
@@ -69,6 +83,10 @@ export default function App() {
           <Route path="/txn/purchase-returns/:id" element={<RequirePerm iface="purchase_return"><PurchaseReturnFormPage /></RequirePerm>} />
           <Route path="/txn/sales-invoices/:id" element={<RequirePerm iface="sales_invoice"><SalesInvoiceFormPage /></RequirePerm>} />
           <Route path="/txn/sales-returns/:id" element={<RequirePerm iface="sales_return"><SalesReturnFormPage /></RequirePerm>} />
+          <Route path="/txn/transfers/:id" element={<RequirePerm iface="stock_transfer"><StockTransferFormPage /></RequirePerm>} />
+          <Route path="/txn/adjustments/:id" element={<RequirePerm iface="stock_adjustment"><StockAdjustmentFormPage /></RequirePerm>} />
+          <Route path="/txn/supplier-payments/:id" element={<RequirePerm iface="supplier_payment"><SupplierPaymentFormPage key="sp" /></RequirePerm>} />
+          <Route path="/txn/customer-receipts/:id" element={<RequirePerm iface="customer_receipt"><CustomerReceiptFormPage key="cr" /></RequirePerm>} />
           <Route path="/access-denied" element={<AccessDeniedPage />} />
           <Route path="*" element={<HomeRedirect />} />
         </Route>

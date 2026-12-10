@@ -3,7 +3,7 @@
 Multi-shop inventory and trading management with a bilingual (English / Urdu / Roman Urdu) voice assistant.
 Each shop is its own business: its users, masters, transactions and reports are fully isolated by Postgres Row Level Security.
 
-**Status:** Phases 1–4 done: username login, shops, users, roles and permission matrix, RLS, app shell; masters (items with per-godown thresholds and images, categories, UoM, suppliers, customers, godowns, sub-locations), Excel import/export, settings; GRN and purchase return with posting, stock ledger, moving average cost, supplier ledger, current stock report; sales invoices (cash, credit, walk-in) and sales returns with stock checks, credit-limit warnings, customer ledger, A4 and 80 mm thermal printing.
+**Status:** Phases 1–5 done: username login, shops, users, roles and permission matrix, RLS, app shell; masters (items with per-godown thresholds and images, categories, UoM, suppliers, customers, godowns, sub-locations), Excel import/export, settings; GRN and purchase return with posting, stock ledger, moving average cost, supplier ledger, current stock report; sales invoices (cash, credit, walk-in) and sales returns with stock checks, credit-limit warnings, customer ledger, A4 and 80 mm thermal printing; stock transfers (direct or two-step dispatch/receive), stock adjustments (count, damage, expiry, opening) approved by posting, supplier payments and customer receipts (cash, bank, cheque) with allocation and refunds, supplier/customer ledger reports and payables/receivables aging.
 The full setup and deployment guide is written in Phase 8.
 
 ## Stack

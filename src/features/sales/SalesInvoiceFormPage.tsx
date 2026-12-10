@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
-import { AlertTriangle, ArrowLeft, Ban, CheckCircle2, Plus, Printer, Receipt, Save, Trash2, Undo2 } from 'lucide-react'
+import { AlertTriangle, ArrowLeft, Ban, CheckCircle2, Plus, Printer, Receipt, Save, Trash2, Undo2, Wallet } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
 import { unwrap } from '@/lib/api'
 import { useAuth } from '@/features/auth/AuthProvider'
@@ -266,6 +266,9 @@ export function SalesInvoiceFormPage() {
               )}
               {status === 'posted' && can('sales_return', 'create') && (
                 <Button variant="outline" asChild><Link to={`/txn/sales-returns/new?invoice=${loaded!.id}`}><Undo2 className="h-4 w-4" /> Return goods</Link></Button>
+              )}
+              {status === 'posted' && header.payment_type === 'credit' && can('customer_receipt', 'create') && (
+                <Button variant="outline" asChild><Link to={`/txn/customer-receipts/new?party=${header.customer_id}`}><Wallet className="h-4 w-4" /> Receive payment</Link></Button>
               )}
               {!isNew && status === 'draft' && can('sales_invoice', 'delete') && <Button variant="outline" disabled={busy} onClick={() => setConfirm('cancel')}><Ban className="h-4 w-4" /> Cancel draft</Button>}
               {editable && <Button variant="outline" disabled={busy} onClick={onSave}><Save className="h-4 w-4" /> Save draft</Button>}

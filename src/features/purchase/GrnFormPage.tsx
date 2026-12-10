@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useNavigate, useParams, Link } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
-import { ArrowLeft, Ban, CheckCircle2, Plus, Printer, Save, Trash2, Undo2 } from 'lucide-react'
+import { ArrowLeft, Ban, CheckCircle2, Plus, Printer, Save, Trash2, Undo2, Wallet } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
 import { unwrap } from '@/lib/api'
 import { useAuth } from '@/features/auth/AuthProvider'
@@ -232,6 +232,9 @@ export function GrnFormPage() {
               {!isNew && can('grn', 'print') && <Button variant="outline" onClick={() => window.print()}><Printer className="h-4 w-4" /> Print</Button>}
               {status === 'posted' && can('purchase_return', 'create') && (
                 <Button variant="outline" asChild><Link to={`/txn/purchase-returns/new?grn=${loaded!.id}`}><Undo2 className="h-4 w-4" /> Return goods</Link></Button>
+              )}
+              {status === 'posted' && can('supplier_payment', 'create') && (
+                <Button variant="outline" asChild><Link to={`/txn/supplier-payments/new?party=${header.supplier_id}`}><Wallet className="h-4 w-4" /> Pay supplier</Link></Button>
               )}
               {!isNew && status === 'draft' && can('grn', 'delete') && (
                 <Button variant="outline" disabled={busy} onClick={() => setConfirm('cancel')}><Ban className="h-4 w-4" /> Cancel draft</Button>

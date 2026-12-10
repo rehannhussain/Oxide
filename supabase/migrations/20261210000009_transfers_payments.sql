@@ -883,14 +883,14 @@ language sql stable security invoker set search_path = public as $$
   order by 2, 1
 $$;
 
--- Aging per party as of a date. Amounts are what the party owes us (customers) or we owe them
+-- Aging per party (of the caller's current shop) as of a date. Amounts are what the party owes us (customers) or we owe them
 -- (suppliers), so positive = open. Each open document keeps its own outstanding; credits that are
 -- not tied to a document (on-account payments, opening credits) clear the oldest documents first,
 -- so the buckets always add up to the ledger balance.
 create or replace function public.party_aging(p_party_type text, p_as_of date default current_date)
 returns table (party_id uuid, party_code text, party_name text, terms_days int, balance numeric,
                d0_30 numeric, d31_60 numeric, d61_90 numeric, d90_plus numeric, overdue numeric, due_7_days numeric)
-language plpgsql volatile security invoker set search_path = public as $$
+language plpgsql volatile security definer set search_path = public as $$
 declare
   p record;
   d record;
@@ -901,6 +901,13 @@ declare
   v_amt numeric;
   v_age int;
 begin
+  -- Definer so godown limits on GRNs/invoices do not hide documents and skew the buckets; the report right is checked here.
+  if p_party_type not in ('supplier', 'customer') then
+    raise exception 'Unknown party type %', p_party_type using errcode = '22023';
+  end if;
+  if not public.has_perm(case p_party_type when 'supplier' then 'rpt_payables_aging' else 'rpt_receivables_aging' end, 'view') then
+    raise exception 'You do not have access to this report' using errcode = '42501';
+  end if;
   for p in
     select s.id, s.code, s.name, s.payment_terms_days, s.opening_balance, s.opening_balance_side from public.suppliers s
      where p_party_type = 'supplier' and s.shop_id = public.current_shop_id()
@@ -920,7 +927,7 @@ begin
     if to_regclass('pg_temp._aging_docs') is null then
       create temp table _aging_docs (doc_date date, amt numeric) on commit drop;
     end if;
-    delete from _aging_docs;
+    delete from _aging_docs where true;  -- PostgREST runs with safeupdate
     -- Opening balance on the party's side counts as the oldest document.
     if v_sign * (case when p.opening_balance_side = 'Dr' then p.opening_balance else -p.opening_balance end) > 0 then
       insert into _aging_docs values ('1900-01-01', p.opening_balance);

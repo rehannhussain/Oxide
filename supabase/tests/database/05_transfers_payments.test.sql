@@ -298,6 +298,11 @@ select is((select balance from public.party_ledger_report('customer', pg_temp.id
 
 select is((select count(*)::int from public.check_balances(pg_temp.id('shop_a'))), 0, 'all balance checks pass');
 
+select pg_temp.login('store_a');
+select throws_ok($$select * from public.party_aging('customer', '2026-12-10')$$, '42501', null, 'aging needs the report right');
+select pg_temp.login('store_g1');
+select throws_ok($$select * from public.party_aging('supplier', '2026-12-10')$$, '42501', null, 'payables aging needs the report right');
+
 -- ---------- viewer ----------
 select pg_temp.login('viewer_a');
 select is((select count(*)::int from public.stock_transfer_header), 5, 'viewer sees transfers');
