@@ -28,6 +28,9 @@ import { StockTransferFormPage } from '@/features/stock/StockTransferFormPage'
 import { StockAdjustmentFormPage } from '@/features/stock/StockAdjustmentFormPage'
 import { CustomerReceiptListPage, SupplierPaymentListPage } from '@/features/money/MoneyLists'
 import { CustomerReceiptFormPage, SupplierPaymentFormPage } from '@/features/money/MoneyDocFormPage'
+import { DashboardPage } from '@/features/dashboard/DashboardPage'
+import { AdjustmentRegister, LocationStockReport, LowStockReport, SlowMovingReport, StockLedgerReport, StockSummaryReport, StockValuationReport, TransferRegister } from '@/features/reports/StockReports'
+import { DailySalesReport, GrnRegister, GrossProfitReport, InvoiceRegister, PurchaseAnalysisReport, PurchaseReturnRegister, SalesAnalysisPage, SalesReturnRegister } from '@/features/reports/TradeReports'
 import { CustomerLedgerPage, PayablesAgingPage, ReceivablesAgingPage, SupplierLedgerPage } from '@/features/reports/PartyReports'
 
 /** Screens built so far. Everything else in the nav shows a "built in Phase N" placeholder. */
@@ -56,6 +59,23 @@ const BUILT: Record<string, React.ReactNode> = {
   rpt_payables_aging: <PayablesAgingPage />,
   rpt_customer_ledger: <CustomerLedgerPage />,
   rpt_receivables_aging: <ReceivablesAgingPage />,
+  dashboard: <DashboardPage />,
+  rpt_stock_ledger: <StockLedgerReport />,
+  rpt_stock_summary: <StockSummaryReport />,
+  rpt_low_stock: <LowStockReport />,
+  rpt_location_stock: <LocationStockReport />,
+  rpt_stock_valuation: <StockValuationReport />,
+  rpt_slow_moving: <SlowMovingReport />,
+  rpt_transfers: <TransferRegister />,
+  rpt_adjustments: <AdjustmentRegister />,
+  rpt_grn_register: <GrnRegister />,
+  rpt_purchase_returns: <PurchaseReturnRegister />,
+  rpt_purchase_analysis: <PurchaseAnalysisReport />,
+  rpt_invoice_register: <InvoiceRegister />,
+  rpt_sales_returns: <SalesReturnRegister />,
+  rpt_sales_analysis: <SalesAnalysisPage />,
+  rpt_daily_sales: <DailySalesReport />,
+  rpt_gross_profit: <GrossProfitReport />,
 }
 
 export default function App() {

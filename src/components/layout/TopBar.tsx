@@ -1,9 +1,10 @@
 import { Link } from 'react-router-dom'
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu'
-import { Bell, ChevronDown, LogOut, Menu, Mic, UserRound } from 'lucide-react'
+import { ChevronDown, LogOut, Menu, Mic, UserRound } from 'lucide-react'
 import { useAuth } from '@/features/auth/AuthProvider'
 import { ShopSwitcher } from '@/features/admin/ShopSwitcher'
 import { Button } from '@/components/ui/button'
+import { AlertsBell } from '@/features/dashboard/AlertsBell'
 
 const LEVEL_LABEL = { super_admin: 'Super Admin', shop_admin: 'Shop Admin', user: '' } as const
 
@@ -23,9 +24,7 @@ export function TopBar({ onMenu }: { onMenu: () => void }) {
       <Button variant="outline" size="sm" disabled title="Voice assistant arrives in Phase 7">
         <Mic className="h-4 w-4" /> Ask
       </Button>
-      <button className="relative rounded p-2 text-slate-500 hover:bg-slate-100" aria-label="Notifications" title="Low-stock alerts arrive in Phase 6">
-        <Bell className="h-5 w-5" />
-      </button>
+      <AlertsBell />
       <DropdownMenu.Root>
         <DropdownMenu.Trigger className="flex items-center gap-2 rounded-md px-2 py-1 hover:bg-slate-100" aria-label="User menu">
           <span className="flex h-8 w-8 items-center justify-center rounded-full bg-accent text-sm font-semibold text-white">
