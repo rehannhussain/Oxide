@@ -27,10 +27,10 @@ begin
 end $$;
 
 select pg_temp.mkuser('super', 'test.owner', 'super_admin', null);
-select pg_temp.mkuser('test.admin.a', 'admin.a', 'shop_admin', 'shop_a');
-select pg_temp.mkuser('test.admin.b', 'admin.b', 'shop_admin', 'shop_b');
-select pg_temp.mkuser('test.viewer.a', 'viewer.a', 'user', 'shop_a', 'Viewer');
-select pg_temp.mkuser('test.store.b', 'test.store.b', 'user', 'shop_b', 'Store Keeper');
+select pg_temp.mkuser('admin_a', 'test.admin.a', 'shop_admin', 'shop_a');
+select pg_temp.mkuser('admin_b', 'test.admin.b', 'shop_admin', 'shop_b');
+select pg_temp.mkuser('viewer_a', 'test.viewer.a', 'user', 'shop_a', 'Viewer');
+select pg_temp.mkuser('store_b', 'test.store.b', 'user', 'shop_b', 'Store Keeper');
 
 create function pg_temp.login(p_key text) returns void language plpgsql as $$
 begin
@@ -46,7 +46,7 @@ end $$;
 grant execute on function pg_temp.login(text), pg_temp.logout() to authenticated, anon;
 
 -- ---------- Shop A admin: reads ----------
-select pg_temp.login('test.admin.a');
+select pg_temp.login('admin_a');
 select is((select count(*)::int from public.shops), 1, 'Shop A admin sees exactly one shop');
 select is((select code from public.shops), 'TSHOPA', '...and it is Shop A');
 select is((select count(*)::int from public.settings where shop_id = (select v from ids where k = 'shop_b')), 0, 'cannot read Shop B settings');
@@ -74,17 +74,17 @@ select throws_ok(
   '42501', null, 'cannot add permissions to a Shop B role (RLS)');
 
 select throws_ok(
-  format($$select public.admin_update_user(%L, 'x', null, false)$$, (select v from ids where k = 'test.store.b')),
+  format($$select public.admin_update_user(%L, 'x', null, false)$$, (select v from ids where k = 'store_b')),
   '42501', null, 'admin_update_user rejects a Shop B user');
 select throws_ok(
-  format($$select public.admin_unlock_user(%L)$$, (select v from ids where k = 'test.store.b')),
+  format($$select public.admin_unlock_user(%L)$$, (select v from ids where k = 'store_b')),
   '42501', null, 'admin_unlock_user rejects a Shop B user');
 select throws_ok(
-  format($$select public.set_user_overrides(%L, '[{"interface_code":"users","action":"view","allowed":true}]')$$, (select v from ids where k = 'test.store.b')),
+  format($$select public.set_user_overrides(%L, '[{"interface_code":"users","action":"view","allowed":true}]')$$, (select v from ids where k = 'store_b')),
   '42501', null, 'set_user_overrides rejects a Shop B user');
 select throws_ok(
   format($$insert into public.user_permission_overrides (user_id, shop_id, interface_code, action, allowed)
-           values (%L, %L, 'users', 'view', true)$$, (select v from ids where k = 'test.store.b'), (select v from ids where k = 'shop_a')),
+           values (%L, %L, 'users', 'view', true)$$, (select v from ids where k = 'store_b'), (select v from ids where k = 'shop_a')),
   '42501', null, 'cannot attach an override to a Shop B user by spoofing shop_id');
 select throws_ok(
   format($$select public.set_role_permissions((select id from public.roles where shop_id = %L limit 1), '[]')$$, (select v from ids where k = 'shop_b')),
@@ -93,7 +93,7 @@ select throws_ok($$select public.switch_shop(null)$$, '42501', null, 'a Shop Adm
 select throws_ok(
   format($$select public.next_doc_no(%L, 'GRN')$$, (select v from ids where k = 'shop_b')),
   '42501', null, 'next_doc_no is not callable from the API');
-select is(public.can_manage_user((select v from ids where k = 'test.admin.b')), false, 'cannot manage the Shop B admin');
+select is(public.can_manage_user((select v from ids where k = 'admin_b')), false, 'cannot manage the Shop B admin');
 select is(public.can_manage_user((select v from ids where k = 'super')), false, 'cannot manage the Super Admin');
 
 -- Shop A admin may not change protected shop fields of its own shop.
@@ -107,7 +107,7 @@ select is((select count(*)::int from public.roles where shop_id = (select v from
 select is((select count(*)::int from public.roles where name = 'pwned'), 0, 'no Shop B role renamed');
 
 -- ---------- Shop B store keeper sees nothing of Shop A ----------
-select pg_temp.login('test.store.b');
+select pg_temp.login('store_b');
 select is((select count(*)::int from public.shops), 1, 'Shop B user sees one shop');
 select is((select count(*)::int from public.profiles), 1, 'without Users right a user sees only their own profile');
 select is((select count(*)::int from public.roles where shop_id = (select v from ids where k = 'shop_a')), 0, 'Shop B user cannot read Shop A roles');
@@ -119,26 +119,26 @@ select is(public.has_perm('users', 'view'), false, 'Store Keeper cannot see User
 select pg_temp.logout();
 
 -- ---------- per-user override ----------
-select pg_temp.login('test.admin.a');
+select pg_temp.login('admin_a');
 select lives_ok(
   format($$select public.set_user_overrides(%L, '[{"interface_code":"items","action":"create","allowed":true},{"interface_code":"items","action":"view","allowed":false}]')$$,
-         (select v from ids where k = 'test.viewer.a')),
+         (select v from ids where k = 'viewer_a')),
   'Shop A admin sets overrides for a Shop A user');
-select pg_temp.login('test.viewer.a');
+select pg_temp.login('viewer_a');
 select is(public.has_perm('items', 'create'), true, 'override grants a right the role lacks');
 select is(public.has_perm('items', 'view'), false, 'override revokes a right the role has');
 select pg_temp.logout();
 
 -- ---------- suspended shop and locked user ----------
 update public.shops set status = 'suspended' where code = 'TSHOPB';
-select pg_temp.login('test.store.b');
+select pg_temp.login('store_b');
 select is((select count(*)::int from public.shops), 0, 'user of a suspended shop sees nothing');
 select is(public.current_shop_id(), null, 'user of a suspended shop has no current shop');
 select pg_temp.logout();
 update public.shops set status = 'active' where code = 'TSHOPB';
 
 update public.profiles set is_locked = true where username = 'test.store.b';
-select pg_temp.login('test.store.b');
+select pg_temp.login('store_b');
 select is((select count(*)::int from public.roles), 0, 'locked user sees nothing');
 select pg_temp.logout();
 
