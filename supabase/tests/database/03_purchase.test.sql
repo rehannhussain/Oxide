@@ -54,20 +54,20 @@ insert into ids select 'g2_a', id from public.godowns where code = 'G2' and shop
 insert into ids select 'g1_b', id from public.godowns where code = 'G1' and shop_id = pg_temp.id('shop_b');
 insert into public.sub_locations (shop_id, godown_id, code, name) values (pg_temp.id('shop_a'), pg_temp.id('g1_a'), 'R1', 'Rack 1');
 insert into public.sub_locations (shop_id, godown_id, code, name) values (pg_temp.id('shop_a'), pg_temp.id('g2_a'), 'R9', 'Rack 9');
-insert into ids select 'r1', id from public.sub_locations where code = 'R1';
-insert into ids select 'r9', id from public.sub_locations where code = 'R9';
+insert into ids select 'r1', id from public.sub_locations where code = 'R1' and shop_id in (pg_temp.id('shop_a'), pg_temp.id('shop_b'));
+insert into ids select 'r9', id from public.sub_locations where code = 'R9' and shop_id in (pg_temp.id('shop_a'), pg_temp.id('shop_b'));
 insert into public.items (shop_id, code, name, uom_id, purchase_price, tax_pct)
   select u.shop_id, x.code, x.name, u.id, x.price, x.tax
   from public.uoms u, (values ('IT1', 'Cloth', 100, 17), ('IT2', 'Thread', 50, 0)) x(code, name, price, tax)
   where u.shop_id = pg_temp.id('shop_a');
 insert into public.items (shop_id, code, name, uom_id) select shop_id, 'BIT', 'Shop B item', id from public.uoms where shop_id = pg_temp.id('shop_b');
-insert into ids select 'it1', id from public.items where code = 'IT1';
-insert into ids select 'it2', id from public.items where code = 'IT2';
-insert into ids select 'bit', id from public.items where code = 'BIT';
+insert into ids select 'it1', id from public.items where code = 'IT1' and shop_id in (pg_temp.id('shop_a'), pg_temp.id('shop_b'));
+insert into ids select 'it2', id from public.items where code = 'IT2' and shop_id in (pg_temp.id('shop_a'), pg_temp.id('shop_b'));
+insert into ids select 'bit', id from public.items where code = 'BIT' and shop_id in (pg_temp.id('shop_a'), pg_temp.id('shop_b'));
 insert into public.suppliers (shop_id, code, name, opening_balance, opening_balance_side)
   values (pg_temp.id('shop_a'), 'SA1', 'Supplier A', 1000, 'Cr'), (pg_temp.id('shop_b'), 'SB1', 'Supplier B', 0, 'Cr');
-insert into ids select 'sup_a', id from public.suppliers where code = 'SA1';
-insert into ids select 'sup_b', id from public.suppliers where code = 'SB1';
+insert into ids select 'sup_a', id from public.suppliers where code = 'SA1' and shop_id in (pg_temp.id('shop_a'), pg_temp.id('shop_b'));
+insert into ids select 'sup_b', id from public.suppliers where code = 'SB1' and shop_id in (pg_temp.id('shop_a'), pg_temp.id('shop_b'));
 insert into public.user_godowns (user_id, shop_id, godown_id) values (pg_temp.id('store_g2'), pg_temp.id('shop_a'), pg_temp.id('g2_a'));
 
 -- ---------- GRN 1: line maths, freight, posting ----------

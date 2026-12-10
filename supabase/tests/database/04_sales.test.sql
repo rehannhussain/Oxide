@@ -54,20 +54,20 @@ insert into ids select 'g1_a', id from public.godowns where code = 'G1' and shop
 insert into ids select 'g2_a', id from public.godowns where code = 'G2' and shop_id = pg_temp.id('shop_a');
 insert into ids select 'g1_b', id from public.godowns where code = 'G1' and shop_id = pg_temp.id('shop_b');
 insert into public.sub_locations (shop_id, godown_id, code, name) values (pg_temp.id('shop_a'), pg_temp.id('g1_a'), 'R1', 'Rack 1');
-insert into ids select 'r1', id from public.sub_locations where code = 'R1';
+insert into ids select 'r1', id from public.sub_locations where code = 'R1' and shop_id in (pg_temp.id('shop_a'), pg_temp.id('shop_b'));
 insert into public.items (shop_id, code, name, uom_id, sale_price)
   select u.shop_id, x.code, x.name, u.id, x.price
   from public.uoms u, (values ('IT1', 'Cloth', 150), ('IT2', 'Thread', 70)) x(code, name, price)
   where u.shop_id = pg_temp.id('shop_a');
 insert into public.items (shop_id, code, name, uom_id) select shop_id, 'BIT', 'Shop B item', id from public.uoms where shop_id = pg_temp.id('shop_b');
-insert into ids select 'it1', id from public.items where code = 'IT1';
-insert into ids select 'it2', id from public.items where code = 'IT2';
-insert into ids select 'bit', id from public.items where code = 'BIT';
+insert into ids select 'it1', id from public.items where code = 'IT1' and shop_id in (pg_temp.id('shop_a'), pg_temp.id('shop_b'));
+insert into ids select 'it2', id from public.items where code = 'IT2' and shop_id in (pg_temp.id('shop_a'), pg_temp.id('shop_b'));
+insert into ids select 'bit', id from public.items where code = 'BIT' and shop_id in (pg_temp.id('shop_a'), pg_temp.id('shop_b'));
 insert into public.suppliers (shop_id, code, name) values (pg_temp.id('shop_a'), 'SA1', 'Supplier A');
 insert into public.customers (shop_id, code, name, opening_balance, opening_balance_side, credit_limit)
   values (pg_temp.id('shop_a'), 'CA1', 'Ali Traders', 800, 'Dr', 1000), (pg_temp.id('shop_b'), 'CB1', 'Customer B', 0, 'Dr', 0);
-insert into ids select 'cus_a', id from public.customers where code = 'CA1';
-insert into ids select 'cus_b', id from public.customers where code = 'CB1';
+insert into ids select 'cus_a', id from public.customers where code = 'CA1' and shop_id in (pg_temp.id('shop_a'), pg_temp.id('shop_b'));
+insert into ids select 'cus_b', id from public.customers where code = 'CB1' and shop_id in (pg_temp.id('shop_a'), pg_temp.id('shop_b'));
 insert into ids select 'walkin_a', id from public.customers where code = 'WALKIN' and shop_id = pg_temp.id('shop_a');
 insert into public.user_godowns (user_id, shop_id, godown_id) values (pg_temp.id('sales_g2'), pg_temp.id('shop_a'), pg_temp.id('g2_a'));
 
@@ -77,7 +77,7 @@ select is((select count(*)::int from public.customers where code = 'WALKIN' and 
 -- stock: IT1 10 @100 on rack R1, IT2 5 @50 without rack
 select pg_temp.login('admin_a');
 select public.post_grn(public.save_grn(
-  jsonb_build_object('supplier_id', (select id from public.suppliers where code = 'SA1'), 'godown_id', pg_temp.id('g1_a')),
+  jsonb_build_object('supplier_id', (select id from public.suppliers where code = 'SA1' and shop_id = pg_temp.id('shop_a')), 'godown_id', pg_temp.id('g1_a')),
   jsonb_build_array(
     jsonb_build_object('item_id', pg_temp.id('it1'), 'sub_location_id', pg_temp.id('r1'), 'qty', 10, 'unit_price', 100),
     jsonb_build_object('item_id', pg_temp.id('it2'), 'qty', 5, 'unit_price', 50))));
