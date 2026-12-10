@@ -66,6 +66,24 @@ done
 ok=0; for p in "${pids[@]}"; do wait "$p" && ok=$((ok+1)) || true; done
 echo "returns posted: $ok of 5 (only 2 units were received on that line, so exactly 2 may succeed)"
 
+echo "Posting $N cash sales of 3 x C2 in parallel (only $((2 * N)) in stock, so $((2 * N / 3)) can succeed)..."
+SQL_SALE=$(cat <<SQL
+begin;
+select set_config('request.jwt.claims', json_build_object('sub', '$USER_ID', 'role', 'authenticated')::text, true);
+set local role authenticated;
+select public.post_sales_invoice(public.save_sales_invoice(
+  jsonb_build_object('godown_id', (select id from public.godowns where code = 'G1' and shop_id = public.current_shop_id()), 'payment_type', 'cash'),
+  jsonb_build_array(jsonb_build_object('item_id', (select id from public.items where code = 'C2' and shop_id = public.current_shop_id()), 'qty', 3, 'unit_price', 200))));
+commit;
+SQL
+)
+pids=()
+for i in $(seq 1 "$N"); do
+  (q -c "$SQL_SALE" >/dev/null 2>&1) & pids+=($!)
+done
+sold=0; for p in "${pids[@]}"; do wait "$p" && sold=$((sold+1)) || true; done
+echo "sales posted: $sold"
+
 q <<SQL
 select 'GRNs posted: ' || count(*) || ', distinct numbers: ' || count(distinct doc_no)
   from public.grn_header where shop_id = (select id from public.shops where code = '$CODE') and status = 'posted';
@@ -83,6 +101,9 @@ begin
   if (select count(*) from public.grn_header where shop_id = v_shop and status = 'posted') <> $N
      or (select count(distinct doc_no) from public.grn_header where shop_id = v_shop) <> (select count(*) from public.grn_header where shop_id = v_shop)
      or (select count(*) from public.purchase_return_header where shop_id = v_shop and status = 'posted') <> 2
+     or (select count(*) from public.sales_invoice_header where shop_id = v_shop and status = 'posted') <> (2 * $N / 3)
+     or exists (select 1 from public.stock_balance where shop_id = v_shop and qty < 0)
+     or (select count(distinct doc_no) from public.sales_invoice_header where shop_id = v_shop) <> (select count(*) from public.sales_invoice_header where shop_id = v_shop)
      or exists (select 1 from public.check_balances(v_shop)) then
     raise exception 'CONCURRENCY TEST FAILED';
   end if;

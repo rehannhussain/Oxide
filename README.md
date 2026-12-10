@@ -3,7 +3,7 @@
 Multi-shop inventory and trading management with a bilingual (English / Urdu / Roman Urdu) voice assistant.
 Each shop is its own business: its users, masters, transactions and reports are fully isolated by Postgres Row Level Security.
 
-**Status:** Phases 1–3 done: username login, shops, users, roles and permission matrix, RLS, app shell; masters (items with per-godown thresholds and images, categories, UoM, suppliers, customers, godowns, sub-locations), Excel import/export, settings; GRN and purchase return with posting, stock ledger, moving average cost, supplier ledger, current stock report.
+**Status:** Phases 1–4 done: username login, shops, users, roles and permission matrix, RLS, app shell; masters (items with per-godown thresholds and images, categories, UoM, suppliers, customers, godowns, sub-locations), Excel import/export, settings; GRN and purchase return with posting, stock ledger, moving average cost, supplier ledger, current stock report; sales invoices (cash, credit, walk-in) and sales returns with stock checks, credit-limit warnings, customer ledger, A4 and 80 mm thermal printing.
 The full setup and deployment guide is written in Phase 8.
 
 ## Stack
@@ -36,7 +36,7 @@ Sign in as `owner`, open a shop under **Shops**, and create its first Shop Admin
 ```bash
 npx supabase test db   # pgTAP: cross-shop isolation, RLS, permission and admin functions
 npm test               # Vitest: UI and permission logic
-scripts/test-concurrency.sh 30   # parallel posting: no duplicate numbers, balances add up
+scripts/test-concurrency.sh 30   # parallel posting: no duplicate numbers, no overselling, balances add up
 ```
 
 Shop Admins can call `select * from check_balances('<shop id>')` to compare stock balances,

@@ -1,5 +1,6 @@
 import { useAuth } from '@/features/auth/AuthProvider'
 import { formatDate } from '@/lib/utils'
+import { useShopLogo } from './useShopLogo'
 
 export interface PrintColumn { header: string; align?: 'right' }
 
@@ -16,13 +17,17 @@ export function PrintDoc({ title, docNo, status, fields, columns, rows, totals, 
   signatures?: string[]
 }) {
   const { shop } = useAuth()
+  const logo = useShopLogo()
   return (
     <div className="print-only text-[11px] text-black">
       <div className="flex items-start justify-between border-b border-black pb-2">
-        <div>
+        <div className="flex items-start gap-3">
+          {logo && <img src={logo} alt="" className="h-14 w-14 object-contain" />}
+          <div>
           <div className="text-lg font-bold">{shop?.name}</div>
           <div>{shop?.address}</div>
           <div>{[shop?.phone && `Phone ${shop.phone}`, shop?.ntn && `NTN ${shop.ntn}`, shop?.strn && `STRN ${shop.strn}`].filter(Boolean).join('  ·  ')}</div>
+          </div>
         </div>
         <div className="text-right">
           <div className="text-base font-bold uppercase">{title}</div>

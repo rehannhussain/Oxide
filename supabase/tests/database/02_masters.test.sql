@@ -74,7 +74,7 @@ grant select on refs to authenticated;
 select pg_temp.login('admin_a');
 select is((select count(*)::int from public.items), 0, 'Shop A admin sees no Shop B items');
 select is((select count(*)::int from public.suppliers), 0, 'no Shop B suppliers');
-select is((select count(*)::int from public.customers), 0, 'no Shop B customers');
+select is((select count(*)::int from public.customers where shop_id <> (select v from ids where k = 'shop_a')), 0, 'no Shop B customers');
 select is((select count(*)::int from public.item_thresholds), 0, 'no Shop B thresholds');
 select is((select count(*)::int from public.godowns), 2, 'sees only own godowns');
 select is((select count(*)::int from public.categories), 2, 'sees only own categories');
