@@ -6,7 +6,7 @@ Each shop is its own business: its users, masters, transactions and reports are 
 ## What it does
 
 * **Access:** username + password login, 5-strike lockout, login audit, Super Admin → Shop Admin → users, roles with a permission matrix (View, Create, Edit, Delete, Post, Print, Export, Voice per screen) and per-user overrides, optional godown limits per user.
-* **Masters:** items (per-godown min/max/reorder levels, images, barcodes), categories, units, suppliers, customers, godowns and racks, Excel import/export.
+* **Masters:** items (per-godown min/max/reorder levels, images, barcodes, part numbers and alternate OEM/cross-reference codes that every item search understands), categories, units, suppliers, customers, godowns and racks, Excel import/export.
 * **Purchase and stock:** GRNs, purchase returns, stock transfers (direct or two-step dispatch/receive), stock adjustments (count, damage, expiry, opening) approved by posting, moving average cost.
 * **Sales:** cash, credit and walk-in invoices, sales returns, stock checks per rack, credit-limit warnings, A4 and 80 mm thermal printing.
 * **Money:** supplier payments and customer receipts (cash, bank, cheque), allocation to documents, refunds, ledgers and aging.
@@ -147,7 +147,7 @@ The Super Admin manages shops and Shop Admins and can switch into any shop. Righ
 ## Tests
 
 ```bash
-npx supabase test db                      # pgTAP, 448 tests: RLS and cross-shop isolation, permissions, posting,
+npx supabase test db                      # pgTAP, 499 tests: RLS and cross-shop isolation, permissions, posting,
                                           # stock/cost/ledgers, reports, and the assistant's functions
 npm test                                  # Vitest: UI, permissions, money, reports, speech and the assistant panel
 deno test supabase/functions/assistant/core_test.ts   # prompt, tools, fallback, busy message, refusals, free models only
@@ -177,7 +177,7 @@ The suite covers:
 * the assistant (answers, a voice draft, refusals and cross-shop isolation)
 * a phone layout
 
-`node scripts/assistant-smoke.mjs` runs 23 assistant checks straight against the Edge Function.
+`node scripts/assistant-smoke.mjs` runs 25 assistant checks straight against the Edge Function.
 
 Shop Admins can run `select * from check_balances('<shop id>')` to compare stock balances, average cost and ledgers with their source documents. `select rebuild_stock('<shop id>')` rebuilds the balances from the stock ledger.
 

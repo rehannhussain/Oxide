@@ -48,7 +48,7 @@ export function parseCsv(text: string): string[][] {
 }
 
 /** Template headers whose normalised form differs from the field name. */
-const ALIASES: Record<string, string> = { tax: 'tax_pct', tax_percent: 'tax_pct', unit: 'uom', subcategory: 'sub_category', type: 'customer_type' }
+const ALIASES: Record<string, string> = { part_number: 'part_no', part: 'part_no', alternate_codes: 'alt_codes', alt_code: 'alt_codes', tax: 'tax_pct', tax_percent: 'tax_pct', unit: 'uom', subcategory: 'sub_category', type: 'customer_type' }
 
 /** Turns a grid into objects keyed by normalised header; `_row` is the spreadsheet row number. */
 export function gridToRows(grid: string[][]): SheetRow[] {

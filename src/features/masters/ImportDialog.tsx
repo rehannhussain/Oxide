@@ -12,8 +12,8 @@ export type ImportKind = 'items' | 'suppliers' | 'customers'
 
 const TEMPLATES: Record<ImportKind, { headers: string[]; example: string[][] }> = {
   items: {
-    headers: ['Code', 'Name', 'Category', 'Sub Category', 'Brand', 'UoM', 'Purchase Price', 'Sale Price', 'Tax %', 'Barcode', 'Active'],
-    example: [['IT-001', 'Samsung 980 SSD 1TB', 'Storage', 'SSD', 'Samsung', 'PCS', '18500', '22500', '18', '8806090572203', 'Yes']],
+    headers: ['Code', 'Name', 'Category', 'Sub Category', 'Brand', 'UoM', 'Purchase Price', 'Sale Price', 'Tax %', 'Barcode', 'Active', 'Part Number', 'Alternate Codes'],
+    example: [['IT-001', 'Samsung 980 SSD 1TB', 'Storage', 'SSD', 'Samsung', 'PCS', '18500', '22500', '18', '8806090572203', 'Yes', 'MZ-V8V1T0BW', 'OEM: MZ-V8V1T0, SUPPLIER: HC-SSD-980']],
   },
   suppliers: {
     headers: ['Code', 'Name', 'Contact Person', 'Phone', 'Email', 'Address', 'NTN', 'STRN', 'Opening Balance', 'Opening Balance Side', 'Payment Terms Days', 'Credit Limit'],
@@ -104,6 +104,7 @@ export function ImportDialog({ kind, onClose }: { kind: ImportKind; onClose: () 
         <ol className="mb-4 list-decimal space-y-1 pl-5 text-sm text-slate-600">
           <li>Download the Excel template and fill one row per record. Existing codes are updated; new codes are added.</li>
           {kind === 'items' && <li>Categories, sub-categories and units must already exist. Reorder levels go on the optional Thresholds sheet.</li>}
+          {kind === 'items' && <li>Alternate Codes are comma-separated; start one with OEM:, SUPPLIER: or OLD: to say what it is. A file with this column replaces each item's codes.</li>}
           <li>Upload the file. Every row is checked first; nothing is saved unless all rows are valid.</li>
         </ol>
         <div className="mb-4 flex flex-wrap gap-2">

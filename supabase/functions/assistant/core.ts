@@ -78,7 +78,7 @@ const date = (description: string) => ({ type: 'string', description: `${descrip
 export const TOOL_DEFS: Record<string, { description: string; parameters: Record<string, unknown> }> = {
   get_stock: {
     description: 'Stock on hand of one item, by godown and rack.',
-    parameters: { type: 'object', properties: { item: str('Item name or code as the user said it'), godown: str('Optional godown name or code') }, required: ['item'] },
+    parameters: { type: 'object', properties: { item: str('Item name, code, part number or alternate code as the user said it'), godown: str('Optional godown name or code') }, required: ['item'] },
   },
   get_low_stock: {
     description: 'Items at or below their minimum level, with a suggested order quantity.',
@@ -86,7 +86,7 @@ export const TOOL_DEFS: Record<string, { description: string; parameters: Record
   },
   get_item_price: {
     description: 'Sale price, list purchase price and last purchase price of an item.',
-    parameters: { type: 'object', properties: { item: str('Item name or code') }, required: ['item'] },
+    parameters: { type: 'object', properties: { item: str('Item name, code or part number') }, required: ['item'] },
   },
   get_party_balance: {
     description: 'Current balance of a customer or supplier (who owes whom), and credit limit for customers.',
@@ -132,7 +132,7 @@ export const TOOL_DEFS: Record<string, { description: string; parameters: Record
         supplier: str('Supplier name or code'),
         godown: str('Godown receiving the goods'),
         supplier_invoice_no: str('Optional supplier bill number'),
-        lines: { type: 'array', items: { type: 'object', properties: { item: str('Item name or code'), qty: { type: 'number' }, price: { type: 'number' }, rack: str('Optional rack') }, required: ['item', 'qty'] } },
+        lines: { type: 'array', items: { type: 'object', properties: { item: str('Item name, code or part number'), qty: { type: 'number' }, price: { type: 'number' }, rack: str('Optional rack') }, required: ['item', 'qty'] } },
       },
       required: ['supplier', 'lines'],
     },
@@ -145,7 +145,7 @@ export const TOOL_DEFS: Record<string, { description: string; parameters: Record
         customer: str('Customer name or code; leave out for walk-in'),
         godown: str('Godown the goods leave from'),
         payment_type: { type: 'string', enum: ['cash', 'credit'] },
-        lines: { type: 'array', items: { type: 'object', properties: { item: str('Item name or code'), qty: { type: 'number' }, price: { type: 'number' }, discount_pct: { type: 'number' } }, required: ['item', 'qty'] } },
+        lines: { type: 'array', items: { type: 'object', properties: { item: str('Item name, code or part number'), qty: { type: 'number' }, price: { type: 'number' }, discount_pct: { type: 'number' } }, required: ['item', 'qty'] } },
       },
       required: ['lines'],
     },
@@ -157,7 +157,7 @@ export const TOOL_DEFS: Record<string, { description: string; parameters: Record
       properties: {
         from_godown: str('Godown the stock leaves'),
         to_godown: str('Godown the stock goes to'),
-        lines: { type: 'array', items: { type: 'object', properties: { item: str('Item name or code'), qty: { type: 'number' } }, required: ['item', 'qty'] } },
+        lines: { type: 'array', items: { type: 'object', properties: { item: str('Item name, code or part number'), qty: { type: 'number' } }, required: ['item', 'qty'] } },
       },
       required: ['from_godown', 'to_godown', 'lines'],
     },
@@ -183,7 +183,7 @@ export function buildSystemPrompt(ctx: AssistantContext, lang?: string): string 
     '  If asked to, say politely that this must be done on the screen by a user with the right, and offer to open the screen.',
     '- Drafts are saved only; tell the user the draft number and that someone with Post rights must open, check and post it.',
     '- Repeat any warnings a tool returns (short stock, credit limit).',
-    '- Pass item names to tools as the user said them, including brand, model, size and part-number words (e.g. "dell latitude 5440", "corolla brake pads"). Do not shorten or translate them.',
+    '- Pass item names to tools as the user said them, including brand, model, size and part-number words (e.g. "dell latitude 5440", "corolla brake pads"). A part number or code such as "04465-02220" can be passed as the item. Do not shorten or translate them.',
     '- Work out dates yourself from today (e.g. "this month", "last week", "aaj", "kal") and pass them as YYYY-MM-DD.',
     '- Keep replies short and spoken-friendly: one to three sentences, plain text, no tables or markdown. Use digits for numbers.',
     '',

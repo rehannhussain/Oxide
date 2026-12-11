@@ -18,13 +18,14 @@ import { ItemPicker, type PickedItem } from '@/features/docs/ItemPicker'
 import { DocStatusBadge, type DocStatus } from '@/features/docs/DocStatusBadge'
 import { Attachments } from '@/features/docs/Attachments'
 import { PrintDoc } from '@/features/docs/PrintDoc'
+import { printItem } from '@/features/docs/printItem'
 import { docTotals, lineAmounts } from '@/features/docs/lineMath'
 import { friendlyDocError } from '@/features/docs/errors'
 import { useMyGodowns, useSubLocations, useSuppliers, SupplierPanel } from './lookups'
 
 interface Line {
   key: string
-  item: { id: string; code: string; name: string } | null
+  item: { id: string; code: string; name: string; part_no?: string | null } | null
   uom_id: string | null
   uom_code: string
   sub_location_id: string
@@ -83,7 +84,7 @@ export function GrnFormPage() {
       const h = unwrap(await supabase.from('grn_header').select('*').eq('id', routeId!).maybeSingle())
       if (!h) return null
       const l = unwrap(await supabase.from('grn_lines')
-        .select('*, items!grn_lines_item_id_shop_id_fkey(code, name), uoms!grn_lines_uom_id_shop_id_fkey(code)')
+        .select('*, items!grn_lines_item_id_shop_id_fkey(code, name, part_no), uoms!grn_lines_uom_id_shop_id_fkey(code)')
         .eq('grn_id', routeId!).order('line_no'))
       return { h, l }
     },
@@ -99,7 +100,7 @@ export function GrnFormPage() {
     })
     setLines([
       ...l.map((r: Record<string, any>) => ({ // eslint-disable-line @typescript-eslint/no-explicit-any
-        key: r.id, item: { id: r.item_id, code: r.items?.code, name: r.items?.name }, uom_id: r.uom_id, uom_code: r.uoms?.code ?? '',
+        key: r.id, item: { id: r.item_id, code: r.items?.code, name: r.items?.name, part_no: r.items?.part_no }, uom_id: r.uom_id, uom_code: r.uoms?.code ?? '',
         sub_location_id: r.sub_location_id ?? '', qty: String(Number(r.qty)), unit_price: String(Number(r.unit_price)),
         discount_pct: String(Number(r.discount_pct)), tax_pct: String(Number(r.tax_pct)), unit_cost: r.unit_cost,
       })),
@@ -126,7 +127,7 @@ export function GrnFormPage() {
   const pickItem = (key: string, it: PickedItem) => {
     setLines((ls) => {
       const next = ls.map((l) => l.key === key ? {
-        ...l, item: { id: it.id, code: it.code, name: it.name }, uom_id: it.uom_id, uom_code: it.uom_code,
+        ...l, item: { id: it.id, code: it.code, name: it.name, part_no: it.part_no }, uom_id: it.uom_id, uom_code: it.uom_code,
         unit_price: l.item?.id === it.id ? l.unit_price : String(Number(it.purchase_price)),
         tax_pct: l.item?.id === it.id ? l.tax_pct : String(Number(it.tax_pct ?? settings?.default_tax_pct ?? 0)),
         qty: l.qty || '1',
@@ -400,7 +401,7 @@ export function GrnFormPage() {
         columns={[{ header: '#' }, { header: 'Item' }, { header: 'Rack' }, { header: 'Qty', align: 'right' }, { header: 'Unit' }, { header: 'Price', align: 'right' }, { header: 'Disc %', align: 'right' }, { header: 'Tax %', align: 'right' }, { header: 'Amount', align: 'right' }]}
         rows={filled.map((l, i) => {
           const a = lineAmounts({ qty: num(l.qty), unit_price: num(l.unit_price), discount_pct: num(l.discount_pct), tax_pct: num(l.tax_pct) })
-          return [i + 1, `${l.item!.code} ${l.item!.name}`, subName(l.sub_location_id), formatQty(num(l.qty)), l.uom_code, num(l.unit_price).toFixed(2), num(l.discount_pct), num(l.tax_pct), a.amount.toFixed(2)]
+          return [i + 1, printItem(l.item!), subName(l.sub_location_id), formatQty(num(l.qty)), l.uom_code, num(l.unit_price).toFixed(2), num(l.discount_pct), num(l.tax_pct), a.amount.toFixed(2)]
         })}
         totals={[['Gross', formatAmount(totals.gross, currency)], ['Discount', formatAmount(totals.discount, currency)], ['Tax', formatAmount(totals.tax, currency)], ['Freight', formatAmount(totals.freight, currency)], ['Net payable', formatAmount(totals.net, currency)]]}
         notes={header.remarks}

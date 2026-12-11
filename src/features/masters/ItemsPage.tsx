@@ -3,7 +3,7 @@ import { useForm, type Resolver } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { toast } from 'sonner'
-import { ImageOff, ImagePlus, X } from 'lucide-react'
+import { ImageOff, ImagePlus, Plus, X } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
 import { unwrap } from '@/lib/api'
 import { useAuth } from '@/features/auth/AuthProvider'
@@ -15,6 +15,7 @@ import { Button } from '@/components/ui/button'
 import { formatAmount } from '@/lib/utils'
 import { ActiveBadge, MasterListPage, saveRow, type MasterConfig } from './MasterListPage'
 import { ImportDialog } from './ImportDialog'
+import { ALT_KINDS, altCodesText, type AltCode, type AltKind } from './altCodes'
 import { friendlyDbError } from './errors'
 import { useCategories, useGodowns, useUoms } from './lookups'
 
@@ -30,6 +31,8 @@ export interface ItemRow {
   sale_price: number
   tax_pct: number
   barcode: string | null
+  part_no: string | null
+  alt?: AltCode[]
   image_path: string | null
   is_active: boolean
   category: { name: string } | null
@@ -52,6 +55,7 @@ const itemSchema = z.object({
   sale_price: num('Sale price'),
   tax_pct: num('Tax %', 100),
   barcode: z.string().trim().regex(/^[0-9A-Za-z-]*$/, 'Letters, numbers and - only'),
+  part_no: z.string().trim().max(60, 'At most 60 characters'),
   is_active: z.boolean(),
 })
 type ItemForm = z.infer<typeof itemSchema>
@@ -70,22 +74,32 @@ function ItemFormView({ row, readOnly, onDone }: { row: ItemRow | null; readOnly
   const [imageUrl, setImageUrl] = useState<string | null>(null)
   const [removeImage, setRemoveImage] = useState(false)
   const [thresholdError, setThresholdError] = useState<string | null>(null)
+  const [alts, setAlts] = useState<AltCode[]>([])
+  const [altError, setAltError] = useState<string | null>(null)
 
   const { register, handleSubmit, watch, setValue, formState } = useForm<ItemForm>({
     resolver: zodResolver(itemSchema) as unknown as Resolver<ItemForm>,
     defaultValues: {
       code: row?.code ?? '', name: row?.name ?? '', category_id: row?.category_id ?? '', sub_category_id: row?.sub_category_id ?? '',
       brand: row?.brand ?? '', uom_id: row?.uom_id ?? '', purchase_price: row?.purchase_price ?? 0, sale_price: row?.sale_price ?? 0,
-      tax_pct: row?.tax_pct ?? Number(settings?.default_tax_pct ?? 0), barcode: row?.barcode ?? '', is_active: row?.is_active ?? true,
+      tax_pct: row?.tax_pct ?? Number(settings?.default_tax_pct ?? 0), barcode: row?.barcode ?? '', part_no: row?.part_no ?? '', is_active: row?.is_active ?? true,
     },
   })
   const categoryId = watch('category_id')
   const errors = formState.errors
 
-  // Default the unit once lookups arrive.
+  // Default the unit once lookups arrive; for an existing item, re-apply its unit and category
+  // (a select rendered before its options arrive would otherwise show "Select").
   useEffect(() => {
     if (!row && uoms.length && !watch('uom_id')) setValue('uom_id', uoms[0].id)
+    if (row && uoms.length) setValue('uom_id', row.uom_id)
   }, [uoms, row, setValue, watch])
+  useEffect(() => {
+    if (row && cats.length) {
+      setValue('category_id', row.category_id ?? '')
+      setValue('sub_category_id', row.sub_category_id ?? '')
+    }
+  }, [cats, row, setValue])
 
   // Load thresholds and the image of an existing item.
   useEffect(() => {
@@ -95,6 +109,7 @@ function ItemFormView({ row, readOnly, onDone }: { row: ItemRow | null; readOnly
       for (const t of data ?? []) map[t.godown_id] = { godown_id: t.godown_id, min_level: String(t.min_level), max_level: String(t.max_level), reorder_qty: String(t.reorder_qty) }
       setThresholds(map)
     })
+    supabase.from('item_alt_codes').select('code, kind, note').eq('item_id', row.id).order('kind').order('code').then(({ data }) => setAlts((data ?? []) as AltCode[]))
     if (row.image_path) {
       supabase.storage.from('shop-files').createSignedUrl(row.image_path, 3600).then(({ data }) => setImageUrl(data?.signedUrl ?? null))
     }
@@ -123,11 +138,19 @@ function ItemFormView({ row, readOnly, onDone }: { row: ItemRow | null; readOnly
       }
     }
     setThresholdError(null)
+    const cleanAlts = alts.map((a) => ({ ...a, code: a.code.trim(), note: a.note?.trim() || null })).filter((a) => a.code)
+    const seen = new Set<string>()
+    for (const a of cleanAlts) {
+      if (a.code.length > 60) return setAltError(`"${a.code.slice(0, 20)}…" is longer than 60 characters`)
+      if (seen.has(a.code.toLowerCase())) return setAltError(`${a.code} is listed twice`)
+      seen.add(a.code.toLowerCase())
+    }
+    setAltError(null)
 
     const id = await saveRow('items', row?.id, {
       code: v.code, name: v.name, category_id: v.category_id || null, sub_category_id: v.sub_category_id || null,
       brand: v.brand || null, uom_id: v.uom_id, purchase_price: v.purchase_price, sale_price: v.sale_price,
-      tax_pct: v.tax_pct, barcode: v.barcode || null, is_active: v.is_active,
+      tax_pct: v.tax_pct, barcode: v.barcode || null, part_no: v.part_no || null, is_active: v.is_active,
     }, 'Item')
     if (!id) return
 
@@ -142,6 +165,13 @@ function ItemFormView({ row, readOnly, onDone }: { row: ItemRow | null; readOnly
       if (error) return void toast.error(friendlyDbError(error.message))
     }
     if (cleared.length) await supabase.from('item_thresholds').delete().eq('item_id', id).in('godown_id', cleared)
+
+    // Alternate codes: replace the item's list with the one on the form.
+    await supabase.from('item_alt_codes').delete().eq('item_id', id)
+    if (cleanAlts.length) {
+      const { error } = await supabase.from('item_alt_codes').insert(cleanAlts.map((a) => ({ shop_id: shop!.id, item_id: id, code: a.code, kind: a.kind, note: a.note })))
+      if (error) return void toast.error(friendlyDbError(error.message))
+    }
 
     // Image.
     if (imageFile) {
@@ -192,6 +222,7 @@ function ItemFormView({ row, readOnly, onDone }: { row: ItemRow | null; readOnly
               </NativeSelect>
             </div>
             {field('brand', 'Brand')}
+            {field('part_no', 'Part / model number', { placeholder: 'e.g. 04465-02220' })}
             <div className="space-y-1">
               <Label htmlFor="i_uom_id">Unit</Label>
               <NativeSelect id="i_uom_id" {...register('uom_id')}>
@@ -227,6 +258,39 @@ function ItemFormView({ row, readOnly, onDone }: { row: ItemRow | null; readOnly
           <label className="flex items-center gap-3 pt-6 text-sm">
             <Switch checked={watch('is_active')} onCheckedChange={(c) => setValue('is_active', c)} aria-label="Active" /> Active
           </label>
+        </div>
+
+        <div>
+          <h3 className="mb-2 text-sm font-semibold text-slate-700">Alternate codes</h3>
+          {alts.length > 0 && (
+            <ul className="mb-2 space-y-2" aria-label="Alternate codes">
+              {alts.map((a, i) => (
+                <li key={i} className="grid grid-cols-[1fr_150px_1fr_auto] items-center gap-2">
+                  <Input aria-label={`Alternate code ${i + 1}`} value={a.code} placeholder="Code" className="h-8 font-mono"
+                    onChange={(e) => setAlts((x) => x.map((y, j) => (j === i ? { ...y, code: e.target.value } : y)))} />
+                  <NativeSelect aria-label={`Kind of code ${i + 1}`} value={a.kind} className="h-8"
+                    onChange={(e) => setAlts((x) => x.map((y, j) => (j === i ? { ...y, kind: e.target.value as AltKind } : y)))}>
+                    {ALT_KINDS.map((k) => <option key={k.value} value={k.value}>{k.label}</option>)}
+                  </NativeSelect>
+                  <Input aria-label={`Note ${i + 1}`} value={a.note ?? ''} placeholder="Note (optional)" className="h-8"
+                    onChange={(e) => setAlts((x) => x.map((y, j) => (j === i ? { ...y, note: e.target.value } : y)))} />
+                  {!readOnly && (
+                    <button type="button" aria-label={`Remove code ${i + 1}`} className="rounded p-1 text-slate-400 hover:text-danger"
+                      onClick={() => setAlts((x) => x.filter((_, j) => j !== i))}>
+                      <X className="h-4 w-4" />
+                    </button>
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
+          {!readOnly && (
+            <Button type="button" variant="outline" size="sm" onClick={() => setAlts((x) => [...x, { code: '', kind: 'cross_ref', note: '' }])}>
+              <Plus className="h-4 w-4" /> Add code
+            </Button>
+          )}
+          {altError && <p className="mt-1 text-xs text-danger">{altError}</p>}
+          <p className="mt-1 text-xs text-slate-500">OEM numbers, cross-reference numbers, supplier codes or old codes. Typing any of them in an item search finds this item.</p>
         </div>
 
         <div>
@@ -277,11 +341,17 @@ export function ItemsPage() {
   const [importing, setImporting] = useState(false)
   const config: MasterConfig<ItemRow> = {
     table: 'items', iface: 'items', title: 'Items', singular: 'Item', description: 'Materials and products this shop buys and sells',
-    select: '*, category:categories!items_category_id_shop_id_fkey (name), sub_category:categories!items_sub_category_id_shop_id_fkey (name), uom:uoms!items_uom_id_shop_id_fkey (code)',
-    defaultSort: 'name', searchColumns: ['code', 'name', 'barcode', 'brand'], searchPlaceholder: 'Search code, name, barcode, brand',
+    select: '*, category:categories!items_category_id_shop_id_fkey (name), sub_category:categories!items_sub_category_id_shop_id_fkey (name), uom:uoms!items_uom_id_shop_id_fkey (code), alt:item_alt_codes (code, kind)',
+    defaultSort: 'name', searchColumns: ['code', 'name', 'barcode', 'brand', 'part_no'], searchPlaceholder: 'Search code, name, part no, barcode, brand',
     columns: [
       { header: 'Code', cell: (r) => <span className="font-mono whitespace-nowrap">{r.code}</span>, sortField: 'code' },
       { header: 'Name', cell: (r) => <span className="font-medium">{r.name}</span>, sortField: 'name' },
+      { header: 'Part no', cell: (r) => (
+        <span className="font-mono text-xs whitespace-nowrap">
+          {r.part_no}
+          {r.alt?.length ? <span className="ml-1 text-slate-400" title={altCodesText(r.alt)}>+{r.alt.length}</span> : null}
+        </span>
+      ), sortField: 'part_no', className: 'hidden md:table-cell' },
       { header: 'Category', cell: (r) => [r.category?.name, r.sub_category?.name].filter(Boolean).join(' › '), className: 'hidden md:table-cell' },
       { header: 'Unit', cell: (r) => r.uom?.code, className: 'hidden sm:table-cell' },
       { header: 'Purchase', cell: (r) => formatAmount(r.purchase_price, currency), sortField: 'purchase_price', className: 'hidden lg:table-cell text-right' },
@@ -295,6 +365,7 @@ export function ItemsPage() {
       { header: 'Brand', value: (r) => r.brand }, { header: 'Unit', value: (r) => r.uom?.code },
       { header: 'Purchase price', value: (r) => Number(r.purchase_price).toFixed(2) }, { header: 'Sale price', value: (r) => Number(r.sale_price).toFixed(2) },
       { header: 'Tax %', value: (r) => r.tax_pct }, { header: 'Barcode', value: (r) => r.barcode },
+      { header: 'Part Number', value: (r) => r.part_no }, { header: 'Alternate Codes', value: (r) => altCodesText(r.alt) },
     ],
     filters: (v, set) => (
       <NativeSelect value={v.category ?? ''} onChange={(e) => set({ ...v, category: e.target.value })} className="w-44" aria-label="Filter by category">

@@ -64,6 +64,14 @@ async function shopWithMasters(def) {
     shop_id: S, code, name, category_id: c[cat], uom_id: u[uom], purchase_price: buy, sale_price: sell, tax_pct: tax, brand: brand ?? null,
   }))).select(), 'items')
   const it = Object.fromEntries(items.map((x) => [x.code, x.id]))
+  // Part numbers and alternate codes (OEM:, SUPPLIER:, OLD: prefixes set the kind; plain = cross-reference).
+  for (const [code, part, alts = []] of def.parts ?? []) {
+    ok(await admin.from('items').update({ part_no: part }).eq('id', it[code]), code)
+    for (const a of alts) {
+      const m = a.match(/^(OEM|SUPPLIER|OLD):\s*(.+)$/)
+      ok(await admin.from('item_alt_codes').insert({ shop_id: S, item_id: it[code], code: m ? m[2] : a, kind: m ? m[1].toLowerCase() : 'cross_ref' }), code)
+    }
+  }
   ok(await admin.from('item_thresholds').insert(def.thresholds.map(([code, gd, min, max, reorder]) => ({
     shop_id: S, item_id: it[code], godown_id: g[gd], min_level: min, max_level: max, reorder_qty: reorder,
   }))))
@@ -110,6 +118,11 @@ const sad = await shopWithMasters({
     ['KEY-051', 'Logitech K120 keyboard', 'Accessories', 'PCS', 1800, 2500, 18, 'Logitech'],
     ['CAB-060', 'HDMI cable 1.5m (box of 10)', 'Accessories', 'BOX', 3500, 5000, 18],
   ],
+  parts: [
+    ['LAP-001', 'N010L544014', ['SUPPLIER: HCD-DL5440']], ['LAP-002', '85A50EA'], ['SSD-010', 'MZ-V8V1T0BW', ['OEM: MZ-V8V1T0']],
+    ['SSD-011', 'SA400S37/480G'], ['RAM-020', 'KVR32N22D8/16'], ['MON-030', 'P2422H'], ['PRN-040', '6W0Y8A'],
+    ['TON-041', 'W1360A', ['OLD: CF236A']], ['MOU-050', '910-002235'], ['KEY-051', '920-002478'],
+  ],
   thresholds: [
     ['LAP-001', 'MAIN', 3, 15, 5], ['SSD-010', 'MAIN', 30, 80, 20], ['MOU-050', 'MAIN', 20, 120, 0],
     ['LAP-001', 'BACK', 2, 0, 3], ['KEY-051', 'MAIN', 100, 300, 100], ['TON-041', 'MAIN', 40, 0, 30], ['MON-030', 'MAIN', 3, 10, 0],
@@ -149,6 +162,11 @@ const gul = await shopWithMasters({
     ['AP-OIL-01', 'Engine oil Shell Helix 5W-30 4L', 'Lubricants', 'CAN', 7800, 9500, 18, 'Shell'],
     ['AP-BAT-01', 'Battery AGS 12V 55Ah', 'Electrical', 'PCS', 14500, 18500, 18, 'AGS'],
     ['AP-WIP-01', 'Wiper blades pair 22 inch', 'Accessories', 'SET', 900, 1500, 18],
+  ],
+  parts: [
+    ['AP-BRK-01', '04465-02220', ['D2210', 'SUPPLIER: SAT-BP-COR']], ['AP-BRK-02', '45022-S5A-E50', ['D1394']],
+    ['AP-FLT-01', '16510-80002', ['C-1002', 'OLD: 16510-60B00']], ['AP-FLT-02', '17801-21050', ['A-1050']],
+    ['AP-SPK-01', 'BKR6E', ['7938']], ['AP-OIL-01', '550046302'], ['AP-BAT-01', 'NS60', ['SUPPLIER: AGS-55']],
   ],
   thresholds: [['AP-FLT-01', 'MAIN', 30, 120, 50], ['AP-BRK-01', 'MAIN', 10, 40, 20], ['AP-BAT-01', 'MAIN', 5, 20, 10]],
   suppliers: [
