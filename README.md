@@ -113,7 +113,7 @@ Sign in as `owner`, create a shop under **Shops**, and create its first Shop Adm
    `SUPABASE_URL`, `SUPABASE_ANON_KEY` and `SUPABASE_SERVICE_ROLE_KEY` are provided to functions automatically.
 4. **Auth settings** (Authentication → Providers → Email): leave email sign-in on, and turn off "Confirm email". Users are created by admins with internal emails `username@shopstock.local`. Turn off public sign-ups. Set the Site URL to your app's URL.
 5. **First Super Admin:** run `scripts/create-super-admin.mjs` with the hosted URL and service_role key (see above).
-6. **Frontend:** `npm run build` makes a static site in `dist/`. Host it on any static host (Netlify, Vercel, Cloudflare Pages, Nginx) with `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` set at build time. Route every path to `index.html` (single-page app).
+6. **Frontend:** `npm run build` makes a static site in `dist/`. Host it on any static host (Netlify, Vercel, Cloudflare Pages, Nginx) with `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` set at build time. Route every path to `index.html` (single-page app). For Vercel, see [Host the frontend on Vercel](#host-the-frontend-on-vercel).
 7. **Daily low-stock email (optional):**
    * Make a free account at [resend.com](https://resend.com), verify your sending domain and create an API key. Then:
      `npx supabase secrets set RESEND_API_KEY=re_... EMAIL_FROM="ShopStock <stock@your-domain.com>"`.
@@ -127,6 +127,23 @@ Sign in as `owner`, create a shop under **Shops**, and create its first Shop Adm
 8. **Check:** sign in as the Super Admin, create a shop and its admin, sign in as that admin, and open **Settings → Voice assistant**. The model list loads only if the OpenRouter key works.
 
 The service_role key and the OpenRouter key belong only in Edge Function secrets and your own shell. Never put them in the frontend or in `.env.local`.
+
+## Host the frontend on Vercel
+
+The repo includes `vercel.json` (Vite preset, `npm run build`, output `dist`, and a rewrite so refreshing any page loads the app instead of a 404).
+
+1. Do the hosted Supabase steps above first (project, `db push`, functions, secrets).
+2. At [vercel.com](https://vercel.com) sign in with GitHub → **Add New… → Project** → import `rehannhussain/Oxide` (allow Vercel access to the repo if asked).
+3. Leave **Root Directory** as `./`. Vercel reads the framework, build command and output folder from `vercel.json`.
+4. Under **Environment Variables** add only these two (Project Settings → API in Supabase):
+   * `VITE_SUPABASE_URL` = `https://<ref>.supabase.co`
+   * `VITE_SUPABASE_ANON_KEY` = the anon / publishable key
+   * optional `VITE_APP_NAME` = `ShopStock ERP`
+
+   Never add the service_role, OpenRouter or Resend keys here: anything starting with `VITE_` is built into the browser code.
+5. Click **Deploy**. Every push to `main` deploys again automatically.
+6. In Supabase **Authentication → URL Configuration**, set **Site URL** to your Vercel address (for example `https://oxide.vercel.app`) and add it under **Redirect URLs**. Set the same address as the function secret `APP_URL` (`npx supabase secrets set APP_URL=https://oxide.vercel.app`).
+7. If you change an environment variable later, redeploy (Deployments → ⋯ → Redeploy), because `VITE_` values are fixed at build time.
 
 ## Roles and default rights
 
