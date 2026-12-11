@@ -28,7 +28,7 @@ describe('screen mapping', () => {
   it('passes known filters and drops the rest', () => {
     expect(screenPath('rpt_sales_analysis', { from: '2026-12-01', to: '2026-12-10', evil: 'x' }, allowed)).toBe('/reports/sales-analysis?from=2026-12-01&to=2026-12-10')
     expect(screenPath('rpt_sales_analysis', { from: 'last week' }, allowed)).toBe('/reports/sales-analysis')
-    expect(screenPath('rpt_low_stock', { item: 'denim' }, allowed)).toBe('/reports/low-stock?q=denim')
+    expect(screenPath('rpt_low_stock', { item: 'mouse' }, allowed)).toBe('/reports/low-stock?q=mouse')
   })
   it('refuses screens the user may not open by voice', () => {
     expect(screenPath('rpt_gross_profit', undefined, allowed)).toBeNull()
@@ -45,8 +45,8 @@ describe('screen mapping', () => {
 describe('speech', () => {
   it('speaks Urdu script with an Urdu voice, Latin with English', () => {
     expect(detectLang('ڈینم کا اسٹاک 120 میٹر ہے')).toBe('ur-PK')
-    expect(detectLang('Denim ka stock 120 hai')).toBe('en-US')
-    expect(detectLang('Denim: 120 metres')).toBe('en-US')
+    expect(detectLang('Mouse ka stock 120 hai')).toBe('en-US')
+    expect(detectLang('Mouse: 120 pieces')).toBe('en-US')
   })
 
   it('reports no support where the browser has no Web Speech API', () => {
@@ -75,13 +75,13 @@ describe('speech', () => {
     const rec = made[0]
     expect(rec.lang).toBe('ur-PK')
     expect(rec.interimResults).toBe(true)
-    rec.onresult?.({ resultIndex: 0, results: [{ isFinal: false, 0: { transcript: 'denim ka' } }] })
-    expect(h.onInterim).toHaveBeenLastCalledWith('denim ka')
-    rec.onresult?.({ resultIndex: 0, results: [{ isFinal: true, 0: { transcript: 'denim ka stock' } }] })
+    rec.onresult?.({ resultIndex: 0, results: [{ isFinal: false, 0: { transcript: 'mouse ka' } }] })
+    expect(h.onInterim).toHaveBeenLastCalledWith('mouse ka')
+    rec.onresult?.({ resultIndex: 0, results: [{ isFinal: true, 0: { transcript: 'mouse ka stock' } }] })
     rec.onerror?.({ error: 'not-allowed' })
     expect(h.onError.mock.calls[0][0]).toMatch(/permission/i)
     input.stop()
-    expect(h.onFinal).toHaveBeenCalledWith('denim ka stock')
+    expect(h.onFinal).toHaveBeenCalledWith('mouse ka stock')
     expect(h.onEnd).toHaveBeenCalled()
   })
 })
@@ -92,7 +92,7 @@ class FakeIn implements SpeechInput {
   h: SpeechInputHandlers | null = null
   lang = ''
   start = vi.fn((lang: string, h: SpeechInputHandlers) => { this.lang = lang; this.h = h })
-  stop = vi.fn(() => { this.h?.onFinal('stock of denim'); this.h?.onEnd() })
+  stop = vi.fn(() => { this.h?.onFinal('stock of mouse'); this.h?.onEnd() })
 }
 const fakeOut = () => ({ supported: true, speak: vi.fn<(text: string) => void>(), cancel: vi.fn() }) satisfies SpeechOutput
 
@@ -127,7 +127,7 @@ describe('assistant panel', () => {
     ctx = baseCtx
     const inp = new FakeIn()
     const out = fakeOut()
-    callFunction.mockResolvedValue({ reply: 'Denim 12oz blue: 120 m in stock.', cards: [], actions: [], result: 'ok' })
+    callFunction.mockResolvedValue({ reply: 'Dell Latitude 5440 laptop: 12 in stock.', cards: [], actions: [], result: 'ok' })
     wrap(<AssistantPanel speechIn={inp} speechOut={out} />)
     fireEvent.click(await screen.findByRole('button', { name: /ask/i }))
     fireEvent.click(screen.getByRole('button', { name: 'اردو' }))
@@ -138,9 +138,9 @@ describe('assistant panel', () => {
     act(() => inp.h!.onInterim('stock of den'))
     expect(screen.getByTestId('interim')).toHaveTextContent('stock of den')
     fireEvent.pointerUp(mic)
-    expect(await screen.findByText('Denim 12oz blue: 120 m in stock.')).toBeInTheDocument()
-    expect(callFunction).toHaveBeenCalledWith('assistant', { messages: [{ role: 'user', content: 'stock of denim' }], lang: 'ur-PK' })
-    expect(out.speak).toHaveBeenCalledWith('Denim 12oz blue: 120 m in stock.')
+    expect(await screen.findByText('Dell Latitude 5440 laptop: 12 in stock.')).toBeInTheDocument()
+    expect(callFunction).toHaveBeenCalledWith('assistant', { messages: [{ role: 'user', content: 'stock of mouse' }], lang: 'ur-PK' })
+    expect(out.speak).toHaveBeenCalledWith('Dell Latitude 5440 laptop: 12 in stock.')
   })
 
   it('does not speak when "Speak replies" is off', async () => {
@@ -171,17 +171,17 @@ describe('assistant panel', () => {
       reply: 'Draft SI-SAD-2026-00012 saved.',
       result: 'ok',
       actions: [],
-      cards: [{ doc_type: 'SI', id: 'inv1', doc_no: 'SI-SAD-2026-00012', party: 'Ali Garments', godown: 'MAIN', total: 1404, payment_type: 'credit',
-        lines: [{ item: 'DEN-001', name: 'Denim 12oz blue', rack: 'R1', qty: 2, price: 600, amount: 1404 }],
+      cards: [{ doc_type: 'SI', id: 'inv1', doc_no: 'SI-SAD-2026-00012', party: 'Bright Solutions Pvt Ltd', godown: 'MAIN', total: 1404, payment_type: 'credit',
+        lines: [{ item: 'MOU-050', name: 'Logitech M185 wireless mouse', rack: 'R1', qty: 2, price: 600, amount: 1404 }],
         warnings: [{ kind: 'credit', message: 'This sale takes the customer over the credit limit' }] }],
     })
     wrap(<AssistantPanel speechIn={new FakeIn()} speechOut={fakeOut()} />)
     fireEvent.click(await screen.findByRole('button', { name: /ask/i }))
-    fireEvent.change(screen.getByRole('textbox', { name: /message/i }), { target: { value: 'sell 2 denim to ali on credit' } })
+    fireEvent.change(screen.getByRole('textbox', { name: /message/i }), { target: { value: 'sell 2 wireless mouse to bright on credit' } })
     fireEvent.click(screen.getByRole('button', { name: /send/i }))
     const card = await screen.findByTestId('draft-card')
     expect(card).toHaveTextContent('SI-SAD-2026-00012')
-    expect(card).toHaveTextContent('DEN-001')
+    expect(card).toHaveTextContent('MOU-050')
     expect(card).toHaveTextContent('credit limit')
     fireEvent.click(screen.getByRole('button', { name: /open draft/i }))
     await waitFor(() => expect(screen.getByTestId('where')).toHaveTextContent('/txn/sales-invoices/inv1'))

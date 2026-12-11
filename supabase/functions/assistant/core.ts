@@ -172,7 +172,7 @@ export function toolsFor(ctx: AssistantContext) {
 
 export function buildSystemPrompt(ctx: AssistantContext, lang?: string): string {
   return [
-    `You are the assistant inside ShopStock ERP, an inventory and trading system for the shop "${ctx.shop_name}" (${ctx.shop_code}).`,
+    `You are the assistant inside ShopStock ERP, an inventory and trading system used by any kind of retail or wholesale shop (for example computers, auto parts, garments or groceries). You work for the shop "${ctx.shop_name}" (${ctx.shop_code}).`,
     `You are helping ${ctx.full_name} (username ${ctx.username}, role ${ctx.role}). Today is ${ctx.today}. Money is in ${ctx.currency}.`,
     '',
     'Rules:',
@@ -183,6 +183,7 @@ export function buildSystemPrompt(ctx: AssistantContext, lang?: string): string 
     '  If asked to, say politely that this must be done on the screen by a user with the right, and offer to open the screen.',
     '- Drafts are saved only; tell the user the draft number and that someone with Post rights must open, check and post it.',
     '- Repeat any warnings a tool returns (short stock, credit limit).',
+    '- Pass item names to tools as the user said them, including brand, model, size and part-number words (e.g. "dell latitude 5440", "corolla brake pads"). Do not shorten or translate them.',
     '- Work out dates yourself from today (e.g. "this month", "last week", "aaj", "kal") and pass them as YYYY-MM-DD.',
     '- Keep replies short and spoken-friendly: one to three sentences, plain text, no tables or markdown. Use digits for numbers.',
     '',

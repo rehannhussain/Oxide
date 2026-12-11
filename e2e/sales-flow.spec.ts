@@ -2,14 +2,14 @@ import { expect, test } from '@playwright/test'
 import { login, stockOf, U } from './helpers'
 
 test('sell from the invoice screen: draft, post, stock goes down', async ({ page }) => {
-  const before = await stockOf('SAD', 'KHD-004')
+  const before = await stockOf('SAD', 'SSD-011')
   await login(page, U.sadSales)
   await page.goto('/txn/sales-invoices')
   await page.getByRole('link', { name: /new invoice/i }).click()
-  await page.locator('#godown').selectOption({ label: 'MAIN · Main godown' })
+  await page.locator('#godown').selectOption({ label: 'MAIN · Main store' })
 
   const line = page.getByTestId('si-line').first()
-  await line.getByPlaceholder('Code, name or scan barcode').fill('KHD-004')
+  await line.getByPlaceholder('Code, name or scan barcode').fill('SSD-011')
   await line.getByPlaceholder('Code, name or scan barcode').press('Enter')
   const rack = line.getByLabel('Rack/shelf')
   await expect(rack.locator('option', { hasText: 'R2' })).toHaveCount(1)
@@ -24,7 +24,7 @@ test('sell from the invoice screen: draft, post, stock goes down', async ({ page
   await expect(page.getByText(/Invoice .* posted/)).toBeVisible()
   await expect(page.getByRole('button', { name: 'Save draft' })).toHaveCount(0)
 
-  await expect.poll(() => stockOf('SAD', 'KHD-004')).toBe(before - 3)
+  await expect.poll(() => stockOf('SAD', 'SSD-011')).toBe(before - 3)
 
   // Printing is offered on a posted invoice.
   await expect(page.getByRole('button', { name: /A4/ })).toBeVisible()
@@ -32,7 +32,7 @@ test('sell from the invoice screen: draft, post, stock goes down', async ({ page
 })
 
 test('the store keeper receives goods into their godown with a GRN', async ({ page }) => {
-  const before = await stockOf('SAD', 'THR-022')
+  const before = await stockOf('SAD', 'TON-041')
   await login(page, U.sadStore)
   await page.goto('/txn/grn/new')
   const sup = page.locator('#supplier')
@@ -41,9 +41,9 @@ test('the store keeper receives goods into their godown with a GRN', async ({ pa
   // The store keeper may only use the back store.
   await expect(gd.locator('option', { hasText: 'MAIN' })).toHaveCount(0)
   await gd.selectOption((await gd.locator('option', { hasText: 'BACK' }).getAttribute('value'))!)
-  await page.locator('#inv_no').fill('KTH-E2E')
+  await page.locator('#inv_no').fill('GIT-E2E')
   const line = page.getByTestId('grn-line').first()
-  await line.getByPlaceholder('Code, name or scan barcode').fill('THR-022')
+  await line.getByPlaceholder('Code, name or scan barcode').fill('TON-041')
   await line.getByPlaceholder('Code, name or scan barcode').press('Enter')
   // Wait for the pick to finish (it sets quantity 1), then type the real quantity.
   await expect(line.getByLabel('Quantity')).toHaveValue('1')
@@ -55,13 +55,13 @@ test('the store keeper receives goods into their godown with a GRN', async ({ pa
   await page.getByRole('button', { name: 'Post', exact: true }).click()
   await page.getByRole('button', { name: 'Post GRN' }).click()
   await expect(page.getByRole('button', { name: 'Save draft' })).toHaveCount(0)
-  await expect.poll(() => stockOf('SAD', 'THR-022')).toBe(before + 12)
+  await expect.poll(() => stockOf('SAD', 'TON-041')).toBe(before + 12)
 })
 
 test('the current stock report and stock ledger show the movements', async ({ page }) => {
   await login(page, U.sadAdmin)
   await page.goto('/reports/stock-summary')
-  await expect(page.getByTestId('report-row').filter({ hasText: 'KHD-004' })).toBeVisible()
+  await expect(page.getByTestId('report-row').filter({ hasText: 'SSD-011' })).toBeVisible()
   await expect(page.getByTestId('report-totals')).toBeVisible()
   await page.goto('/reports/low-stock')
   await expect(page.getByTestId('report-row').first()).toBeVisible()

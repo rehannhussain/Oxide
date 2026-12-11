@@ -13,15 +13,15 @@ export type ImportKind = 'items' | 'suppliers' | 'customers'
 const TEMPLATES: Record<ImportKind, { headers: string[]; example: string[][] }> = {
   items: {
     headers: ['Code', 'Name', 'Category', 'Sub Category', 'Brand', 'UoM', 'Purchase Price', 'Sale Price', 'Tax %', 'Barcode', 'Active'],
-    example: [['IT-001', 'Indigo Denim 14oz', 'Fabric', 'Denim', 'Artistic', 'MTR', '650', '950', '17', '8964000123456', 'Yes']],
+    example: [['IT-001', 'Samsung 980 SSD 1TB', 'Storage', 'SSD', 'Samsung', 'PCS', '18500', '22500', '18', '8806090572203', 'Yes']],
   },
   suppliers: {
     headers: ['Code', 'Name', 'Contact Person', 'Phone', 'Email', 'Address', 'NTN', 'STRN', 'Opening Balance', 'Opening Balance Side', 'Payment Terms Days', 'Credit Limit'],
-    example: [['S-001', 'Ali Textiles', 'Ali Raza', '0300-1234567', '', 'Faisalabad', '1234567-8', '', '25000', 'Cr', '30', '500000']],
+    example: [['S-001', 'Ali Traders', 'Ali Raza', '0300-1234567', '', 'Lahore', '1234567-8', '', '25000', 'Cr', '30', '500000']],
   },
   customers: {
     headers: ['Code', 'Name', 'Customer Type', 'Contact Person', 'Phone', 'Email', 'Address', 'NTN', 'STRN', 'Opening Balance', 'Opening Balance Side', 'Payment Terms Days', 'Credit Limit'],
-    example: [['C-001', 'Ali Traders', 'Wholesale', 'Ali', '0321-7654321', '', 'Lahore', '', '', '10000', 'Dr', '15', '200000']],
+    example: [['C-001', 'Noor Enterprises', 'Wholesale', 'Noor', '0321-7654321', '', 'Lahore', '', '', '10000', 'Dr', '15', '200000']],
   },
 }
 const THRESHOLD_TEMPLATE = { headers: ['Item Code', 'Godown Code', 'Min Level', 'Max Level', 'Reorder Qty'], example: [['IT-001', 'G1', '20', '200', '150']] }

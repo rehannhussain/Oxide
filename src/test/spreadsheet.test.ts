@@ -29,12 +29,12 @@ describe('spreadsheet import helpers', () => {
 
   it('reads every sheet of an .xlsx workbook', async () => {
     const wb = XLSX.utils.book_new()
-    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([['Code', 'Name', 'Sale Price'], ['IT-1', 'Denim', 950]]), 'Items')
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([['Code', 'Name', 'Sale Price'], ['IT-1', 'Wireless mouse', 950]]), 'Items')
     XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([['Item Code', 'Godown Code', 'Min Level'], ['IT-1', 'G1', 20]]), 'Thresholds')
     const buf = XLSX.write(wb, { type: 'array', bookType: 'xlsx' }) as ArrayBuffer
     const file = new File([buf], 'items.xlsx')
     const book = await readWorkbook(file)
-    expect(book.Items[0]).toMatchObject({ code: 'IT-1', name: 'Denim', sale_price: '950' })
+    expect(book.Items[0]).toMatchObject({ code: 'IT-1', name: 'Wireless mouse', sale_price: '950' })
     expect(book.Thresholds[0]).toMatchObject({ item_code: 'IT-1', godown_code: 'G1', min_level: '20' })
   })
 

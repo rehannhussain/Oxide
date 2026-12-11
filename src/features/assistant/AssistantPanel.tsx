@@ -68,8 +68,8 @@ const pref = {
 }
 
 const EXAMPLES: Record<SpeechLang, string[]> = {
-  'en-US': ['How much denim is in stock?', 'Which items are low?', 'Sell 2 denim to a walk-in customer'],
-  'ur-PK': ['ڈینم کا اسٹاک کتنا ہے؟', 'Aaj ki sale kitni hai?', 'Ali Garments ka balance batao'],
+  'en-US': ['Which items are low on stock?', "What were today's sales?", 'Show the stock of an item'],
+  'ur-PK': ['کون سی اشیاء کم ہیں؟', 'Aaj ki sale kitni hai?', 'Low stock dikhao'],
 }
 
 /** Ask button + chat panel. Speech is optional: typing always works. */

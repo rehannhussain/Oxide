@@ -82,7 +82,7 @@ export function UomsPage() {
         readOnly={readOnly}
         defaults={{ code: row?.code ?? '', name: row?.name ?? '', is_active: row?.is_active ?? true }}
         fields={[
-          { name: 'code', label: 'Code', placeholder: 'PCS, KG, MTR' },
+          { name: 'code', label: 'Code', placeholder: 'PCS, BOX, KG, LTR, SET' },
           { name: 'name', label: 'Name', placeholder: 'Pieces' },
           { name: 'is_active', label: 'Active', type: 'switch' },
         ]}

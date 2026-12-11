@@ -1,6 +1,6 @@
 # ShopStock ERP
 
-Multi-shop inventory and trading management with a bilingual (English / Urdu / Roman Urdu) voice assistant.
+Multi-shop inventory and trading management for any kind of shop (computers, auto parts, garments, groceries and more), with a bilingual (English / Urdu / Roman Urdu) voice assistant.
 Each shop is its own business: its users, masters, transactions and reports are fully isolated by Postgres Row Level Security.
 
 ## What it does
@@ -62,7 +62,8 @@ SUPABASE_URL=http://127.0.0.1:54321 SUPABASE_ANON_KEY=<anon> SUPABASE_SERVICE_RO
   node scripts/seed-demo.mjs
 ```
 
-This loads 1 Super Admin, 2 shops (Sadar Traders, Karachi and Gulberg Fabrics, Lahore), 3 godowns with racks, 20 items, 5 suppliers and 5 customers.
+ShopStock works for any kind of shop (computers, auto parts, garments, groceries and so on): items, categories, units and brands are all your own.
+The demo shows two different trades. It loads 1 Super Admin and 2 shops: Saddar Computers, Karachi (laptops, SSDs, RAM, monitors, printers, accessories) and Gulberg Auto Parts, Lahore (brake pads, filters, spark plugs, engine oil, batteries). Together they have 3 godowns with racks, 20 items, 5 suppliers and 5 customers.
 Each shop also gets a Shop Admin plus 3 users. The sample transactions cover:
 * posted and draft GRNs, invoices and adjustments
 * a purchase return and a sales return

@@ -18,7 +18,7 @@ const ctx: AssistantContext = {
   full_name: 'Sadar Sales',
   username: 'sadar.sales',
   role: 'Sales User',
-  shop_name: 'Sadar Cloth House',
+  shop_name: 'Saddar Computers',
   shop_code: 'SAD',
   currency: 'PKR',
   today: '2026-12-10',
@@ -48,7 +48,7 @@ function script(...replies: ChatMessage[]) {
   return { chat, seen }
 }
 
-const run = (chat: Chat, exec = (_n: string, _a: Record<string, unknown>) => Promise.resolve({ status: 'ok' } as unknown), text = 'stock of denim') =>
+const run = (chat: Chat, exec = (_n: string, _a: Record<string, unknown>) => Promise.resolve({ status: 'ok' } as unknown), text = 'stock of dell laptop') =>
   runAssistant({ ctx, history: [{ role: 'user', content: text }], chat, exec, primaryModel: ctx.model, fallbackModel: ctx.fallback_model })
 
 Deno.test('only free models count as free', () => {
@@ -66,7 +66,7 @@ Deno.test('only the tools the user may use are offered', () => {
 
 Deno.test('system prompt has user, shop, date, currency and the language rule', () => {
   const p = buildSystemPrompt(ctx, 'ur-PK')
-  for (const s of ['Sadar Sales', 'Sales User', 'Sadar Cloth House', '2026-12-10', 'PKR', 'Roman Urdu', 'Urdu script', 'cannot post']) {
+  for (const s of ['Sadar Sales', 'Sales User', 'Saddar Computers', '2026-12-10', 'PKR', 'Roman Urdu', 'Urdu script', 'cannot post', 'any kind of retail', 'part-number']) {
     assertStringIncludes(p, s)
   }
 })
@@ -84,16 +84,16 @@ Deno.test('history keeps the last 10 user/assistant turns only', () => {
 })
 
 Deno.test('a tool call runs and the model answers from its result', async () => {
-  const { chat, seen } = script(toolCall('get_stock', { item: 'denim' }), say('DEN-001: 120 metres in MAIN.'))
+  const { chat, seen } = script(toolCall('get_stock', { item: 'dell laptop' }), say('LAP-001: 12 in MAIN.'))
   const calls: unknown[] = []
   const out = await run(chat, (n, a) => {
     calls.push([n, a])
     return Promise.resolve({ status: 'ok', total_qty: 120 })
   })
-  assertEquals(calls, [['get_stock', { item: 'denim' }]])
-  assertEquals(out.reply, 'DEN-001: 120 metres in MAIN.')
+  assertEquals(calls, [['get_stock', { item: 'dell laptop' }]])
+  assertEquals(out.reply, 'LAP-001: 12 in MAIN.')
   assertEquals(out.result, 'ok')
-  assertEquals(out.tools, [{ name: 'get_stock', args: { item: 'denim' }, status: 'ok' }])
+  assertEquals(out.tools, [{ name: 'get_stock', args: { item: 'dell laptop' }, status: 'ok' }])
   const toolMsg = seen[1].messages.at(-1)!
   assertEquals(toolMsg.role, 'tool')
   assertStringIncludes(toolMsg.content!, '"total_qty":120')
@@ -127,7 +127,7 @@ Deno.test('ambiguous matches make the outcome need_info', async () => {
 
 Deno.test('a saved draft becomes a card', async () => {
   const card = { status: 'created', doc_type: 'SI', id: 'u1', doc_no: 'SAD-SI-2026-0009', party: 'Walk-in customer', godown: 'MAIN', total: 1500, lines: [], warnings: [] }
-  const { chat } = script(toolCall('create_draft_sales_invoice', { lines: [{ item: 'denim', qty: 2 }] }), say('Draft SAD-SI-2026-0009 saved.'))
+  const { chat } = script(toolCall('create_draft_sales_invoice', { lines: [{ item: 'dell laptop', qty: 2 }] }), say('Draft SAD-SI-2026-0009 saved.'))
   const out = await run(chat, () => Promise.resolve(card))
   assertEquals(out.cards as unknown[], [card])
 })

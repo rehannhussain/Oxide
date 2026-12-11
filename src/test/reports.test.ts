@@ -4,9 +4,9 @@ import { columnTotals, fmtCell } from '@/features/reports/ReportPage'
 import { pivotByGodown, valuationBy } from '@/features/reports/StockReports'
 
 const stock = [
-  { item_id: 'i1', item_code: 'A', item_name: 'Alpha', category_id: 'c1', category_name: 'Fabric', uom: 'MTR', godown_id: 'g1', godown_code: 'MAIN', sub_location_code: 'R1', qty: 10, avg_cost: 100, value: 1000 },
-  { item_id: 'i1', item_code: 'A', item_name: 'Alpha', category_id: 'c1', category_name: 'Fabric', uom: 'MTR', godown_id: 'g1', godown_code: 'MAIN', sub_location_code: null, qty: 5, avg_cost: 100, value: 500 },
-  { item_id: 'i1', item_code: 'A', item_name: 'Alpha', category_id: 'c1', category_name: 'Fabric', uom: 'MTR', godown_id: 'g2', godown_code: 'BACK', sub_location_code: null, qty: 2, avg_cost: 100, value: 200 },
+  { item_id: 'i1', item_code: 'A', item_name: 'Alpha', category_id: 'c1', category_name: 'Accessories', uom: 'PCS', godown_id: 'g1', godown_code: 'MAIN', sub_location_code: 'R1', qty: 10, avg_cost: 100, value: 1000 },
+  { item_id: 'i1', item_code: 'A', item_name: 'Alpha', category_id: 'c1', category_name: 'Accessories', uom: 'PCS', godown_id: 'g1', godown_code: 'MAIN', sub_location_code: null, qty: 5, avg_cost: 100, value: 500 },
+  { item_id: 'i1', item_code: 'A', item_name: 'Alpha', category_id: 'c1', category_name: 'Accessories', uom: 'PCS', godown_id: 'g2', godown_code: 'BACK', sub_location_code: null, qty: 2, avg_cost: 100, value: 200 },
   { item_id: 'i2', item_code: 'B', item_name: 'Beta', category_id: null, category_name: null, uom: 'PCS', godown_id: 'g1', godown_code: 'MAIN', sub_location_code: null, qty: 0, avg_cost: 5, value: 0 },
   { item_id: 'i3', item_code: 'C', item_name: 'Gamma', category_id: null, category_name: null, uom: 'PCS', godown_id: 'g2', godown_code: 'BACK', sub_location_code: null, qty: 60, avg_cost: 5, value: 300 },
 ]
@@ -19,7 +19,7 @@ describe('stock pivots', () => {
   })
   it('values stock by category with shares adding to 100', () => {
     const rows = valuationBy(stock, 'category')
-    expect(rows.map((r) => [r.name, r.items, r.value])).toEqual([['Fabric', 1, 1700], ['No category', 2, 300]])
+    expect(rows.map((r) => [r.name, r.items, r.value])).toEqual([['Accessories', 1, 1700], ['No category', 2, 300]])
     expect(rows.reduce((s, r) => s + r.share, 0)).toBeCloseTo(100)
   })
   it('values stock by godown', () => {

@@ -41,7 +41,7 @@ function plan(text) {
   if ((m = t.match(/stock of\s+(.+)$/)) || (m = t.match(/^(.+?) ka stock/)) || (m = t.match(/^(.+?) کا اسٹاک/)))
     return call('get_stock', { item: m[1] })
   if ((m = t.match(/find\s+(.+)$/))) return call('find_document', { query: m[1] })
-  return say("Sorry, I didn't understand. Try 'stock of denim' or 'sell 2 denim'.")
+  return say("Sorry, I didn't understand. Try 'stock of dell laptop' or 'sell 2 wireless mouse'.")
 }
 
 /** Turns a tool result into a short reply, in Roman Urdu if the user wrote Roman Urdu. */

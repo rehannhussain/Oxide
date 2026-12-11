@@ -83,81 +83,81 @@ async function shopWithMasters(def) {
   }
 }
 
-// ---------------------------------------------------------------- shop 1: Sadar Traders, Karachi
+// ---------------------------------------------------------------- shop 1: Saddar Computers, Karachi
 const sad = await shopWithMasters({
-  shop: { code: 'SAD', name: 'Sadar Traders', doc_prefix: 'SAD', address: 'Shop 12, Bohri Bazaar, Saddar, Karachi', phone: '021-32212345', ntn: '1234567-8' },
+  shop: { code: 'SAD', name: 'Saddar Computers', doc_prefix: 'SAD', address: 'Shop 12, Regal Trade Square, Saddar, Karachi', phone: '021-32212345', ntn: '1234567-8' },
   users: [
-    ['sadar.admin', 'Sadar1234', 'Sadar Admin', 'shop_admin', null],
-    ['sadar.store', 'Store1234', 'Sadar Store Keeper', 'user', 'Store Keeper'],
-    ['sadar.sales', 'Sales1234', 'Sadar Sales', 'user', 'Sales User'],
-    ['sadar.accounts', 'Accounts1234', 'Sadar Accounts', 'user', 'Accountant'],
+    ['sadar.admin', 'Sadar1234', 'Saddar Admin', 'shop_admin', null],
+    ['sadar.store', 'Store1234', 'Saddar Store Keeper', 'user', 'Store Keeper'],
+    ['sadar.sales', 'Sales1234', 'Saddar Sales', 'user', 'Sales User'],
+    ['sadar.accounts', 'Accounts1234', 'Saddar Accounts', 'user', 'Accountant'],
   ],
-  uoms: [['MTR', 'Metre'], ['PCS', 'Pieces'], ['ROLL', 'Roll']],
-  categories: ['Fabric', 'Accessories', 'Thread'],
-  godowns: [['MAIN', 'Main godown'], ['BACK', 'Back store']],
+  uoms: [['PCS', 'Pieces'], ['BOX', 'Box']],
+  categories: ['Laptops', 'Storage', 'Memory', 'Monitors', 'Printers', 'Accessories'],
+  godowns: [['MAIN', 'Main store'], ['BACK', 'Back store']],
   racks: [['MAIN', 'R1', 'Rack 1'], ['MAIN', 'R2', 'Rack 2'], ['BACK', 'B1', 'Bay 1']],
   items: [
-    ['DEN-001', 'Denim 12oz blue', 'Fabric', 'MTR', 450, 600, 17, 'Crescent'],
-    ['LAW-002', 'Lawn printed', 'Fabric', 'MTR', 300, 420, 17, 'Gul Ahmed'],
-    ['COT-003', 'Cotton poplin white', 'Fabric', 'MTR', 220, 310, 17],
-    ['KHD-004', 'Khaddar plain', 'Fabric', 'MTR', 380, 520, 17],
-    ['SLK-005', 'Silk crepe', 'Fabric', 'MTR', 900, 1250, 17],
-    ['LIN-006', 'Linen beige', 'Fabric', 'MTR', 650, 880, 17],
-    ['BTN-010', 'Buttons metal (pack)', 'Accessories', 'PCS', 80, 120, 0],
-    ['ZIP-011', 'Zip 9 inch', 'Accessories', 'PCS', 15, 25, 0],
-    ['LAC-012', 'Lace border', 'Accessories', 'ROLL', 450, 650, 0],
-    ['THR-020', 'Thread polyester white', 'Thread', 'PCS', 35, 55, 0],
-    ['THR-021', 'Thread polyester black', 'Thread', 'PCS', 35, 55, 0],
-    ['THR-022', 'Embroidery thread gold', 'Thread', 'PCS', 120, 180, 0],
+    ['LAP-001', 'Dell Latitude 5440 laptop', 'Laptops', 'PCS', 165000, 185000, 18, 'Dell'],
+    ['LAP-002', 'HP ProBook 450 G10 laptop', 'Laptops', 'PCS', 150000, 172000, 18, 'HP'],
+    ['SSD-010', 'Samsung 980 SSD 1TB', 'Storage', 'PCS', 18500, 22500, 18, 'Samsung'],
+    ['SSD-011', 'Kingston A400 SSD 480GB', 'Storage', 'PCS', 7200, 8900, 18, 'Kingston'],
+    ['RAM-020', 'Kingston 16GB DDR4 RAM', 'Memory', 'PCS', 9800, 12500, 18, 'Kingston'],
+    ['RAM-021', 'Corsair 8GB DDR4 RAM', 'Memory', 'PCS', 5200, 6800, 18, 'Corsair'],
+    ['MON-030', 'Dell 24 inch monitor P2422H', 'Monitors', 'PCS', 42000, 49500, 18, 'Dell'],
+    ['PRN-040', 'HP LaserJet M211 printer', 'Printers', 'PCS', 38000, 45000, 18, 'HP'],
+    ['TON-041', 'HP 136A toner cartridge', 'Printers', 'PCS', 6500, 8200, 18, 'HP'],
+    ['MOU-050', 'Logitech M185 wireless mouse', 'Accessories', 'PCS', 2100, 2900, 18, 'Logitech'],
+    ['KEY-051', 'Logitech K120 keyboard', 'Accessories', 'PCS', 1800, 2500, 18, 'Logitech'],
+    ['CAB-060', 'HDMI cable 1.5m (box of 10)', 'Accessories', 'BOX', 3500, 5000, 18],
   ],
   thresholds: [
-    ['DEN-001', 'MAIN', 20, 100, 40], ['LAW-002', 'MAIN', 80, 150, 50], ['BTN-010', 'MAIN', 20, 120, 0],
-    ['DEN-001', 'BACK', 5, 0, 10], ['ZIP-011', 'MAIN', 100, 400, 200], ['THR-020', 'MAIN', 40, 0, 60], ['SLK-005', 'MAIN', 10, 30, 0],
+    ['LAP-001', 'MAIN', 3, 15, 5], ['SSD-010', 'MAIN', 30, 80, 20], ['MOU-050', 'MAIN', 20, 120, 0],
+    ['LAP-001', 'BACK', 2, 0, 3], ['KEY-051', 'MAIN', 100, 300, 100], ['TON-041', 'MAIN', 40, 0, 30], ['MON-030', 'MAIN', 3, 10, 0],
   ],
   suppliers: [
-    { code: 'SUP-01', name: 'Faisalabad Textile Mills', phone: '041-8555000', payment_terms_days: 30, credit_limit: 500000, opening_balance: 25000, opening_balance_side: 'Cr', ntn: '7654321-0' },
-    { code: 'SUP-02', name: 'Lahore Accessories Co', phone: '042-3577100', payment_terms_days: 0 },
-    { code: 'SUP-03', name: 'Karachi Thread House', phone: '021-32550011', payment_terms_days: 15 },
+    { code: 'SUP-01', name: 'Hafeez Centre Distributors', phone: '042-35710000', payment_terms_days: 30, credit_limit: 500000, opening_balance: 25000, opening_balance_side: 'Cr', ntn: '7654321-0' },
+    { code: 'SUP-02', name: 'Techno City Traders', phone: '021-32577100', payment_terms_days: 0 },
+    { code: 'SUP-03', name: 'Galaxy IT Supplies', phone: '021-32550011', payment_terms_days: 15 },
   ],
   customers: [
-    { code: 'CUS-01', name: 'Ali Garments', phone: '0300-1112223', customer_type: 'wholesale', credit_limit: 60000, opening_balance: 40000, opening_balance_side: 'Dr', payment_terms_days: 15 },
-    { code: 'CUS-02', name: 'Noor Tailors', phone: '0321-5556667', customer_type: 'regular', payment_terms_days: 0 },
-    { code: 'CUS-03', name: 'Zainab Boutique', phone: '0333-4445556', customer_type: 'regular', credit_limit: 30000, payment_terms_days: 30 },
+    { code: 'CUS-01', name: 'Bright Solutions Pvt Ltd', phone: '0300-1112223', customer_type: 'wholesale', credit_limit: 60000, opening_balance: 40000, opening_balance_side: 'Dr', payment_terms_days: 15 },
+    { code: 'CUS-02', name: 'Noor Internet Cafe', phone: '0321-5556667', customer_type: 'regular', payment_terms_days: 0 },
+    { code: 'CUS-03', name: 'City School System', phone: '0333-4445556', customer_type: 'regular', credit_limit: 30000, payment_terms_days: 30 },
   ],
   godownLimits: [['sadar.store', 'BACK']],
 })
 
-// ---------------------------------------------------------------- shop 2: Gulberg Fabrics, Lahore
+// ---------------------------------------------------------------- shop 2: Gulberg Auto Parts, Lahore
 const gul = await shopWithMasters({
-  shop: { code: 'GUL', name: 'Gulberg Fabrics', doc_prefix: 'GUL', address: 'Main Market, Gulberg II, Lahore', phone: '042-35761234' },
+  shop: { code: 'GUL', name: 'Gulberg Auto Parts', doc_prefix: 'GUL', address: 'Main Boulevard, Gulberg II, Lahore', phone: '042-35761234' },
   users: [
     ['gul.admin', 'Gul12345', 'Gulberg Admin', 'shop_admin', null],
     ['gul.store', 'Store1234', 'Gulberg Store Keeper', 'user', 'Store Keeper'],
     ['gul.sales', 'Sales1234', 'Gulberg Sales', 'user', 'Sales User'],
     ['gul.accounts', 'Accounts1234', 'Gulberg Accounts', 'user', 'Accountant'],
   ],
-  uoms: [['MTR', 'Metre'], ['PCS', 'Pieces']],
-  categories: ['Fabric', 'Readymade'],
-  godowns: [['MAIN', 'Gulberg godown']],
+  uoms: [['PCS', 'Pieces'], ['SET', 'Set'], ['CAN', 'Can']],
+  categories: ['Brakes', 'Filters', 'Ignition', 'Lubricants', 'Electrical', 'Accessories'],
+  godowns: [['MAIN', 'Gulberg store']],
   racks: [['MAIN', 'A', 'Aisle A'], ['MAIN', 'B', 'Aisle B']],
   items: [
-    ['G-CHF', 'Chiffon dyed', 'Fabric', 'MTR', 400, 560, 17],
-    ['G-ORG', 'Organza plain', 'Fabric', 'MTR', 350, 500, 17],
-    ['G-VEL', 'Velvet maroon', 'Fabric', 'MTR', 1100, 1500, 17],
-    ['G-JAC', 'Jacquard silver', 'Fabric', 'MTR', 800, 1100, 17],
-    ['G-KUR', 'Kurta cotton (M)', 'Readymade', 'PCS', 1200, 1800, 0],
-    ['G-SHW', 'Shawl wool', 'Readymade', 'PCS', 1800, 2600, 0],
-    ['G-DUP', 'Dupatta lawn', 'Readymade', 'PCS', 450, 700, 0],
-    ['G-WAI', 'Waistcoat (L)', 'Readymade', 'PCS', 2500, 3500, 0],
+    ['AP-BRK-01', 'Brake pads front Toyota Corolla', 'Brakes', 'SET', 4500, 6200, 18, 'Toyota'],
+    ['AP-BRK-02', 'Brake pads front Honda Civic', 'Brakes', 'SET', 5200, 7000, 18, 'Honda'],
+    ['AP-FLT-01', 'Oil filter Suzuki Mehran', 'Filters', 'PCS', 450, 700, 18, 'Suzuki'],
+    ['AP-FLT-02', 'Air filter Toyota Corolla', 'Filters', 'PCS', 1500, 2200, 18, 'Toyota'],
+    ['AP-SPK-01', 'Spark plug NGK BKR6E', 'Ignition', 'PCS', 650, 950, 18, 'NGK'],
+    ['AP-OIL-01', 'Engine oil Shell Helix 5W-30 4L', 'Lubricants', 'CAN', 7800, 9500, 18, 'Shell'],
+    ['AP-BAT-01', 'Battery AGS 12V 55Ah', 'Electrical', 'PCS', 14500, 18500, 18, 'AGS'],
+    ['AP-WIP-01', 'Wiper blades pair 22 inch', 'Accessories', 'SET', 900, 1500, 18],
   ],
-  thresholds: [['G-CHF', 'MAIN', 30, 120, 50], ['G-KUR', 'MAIN', 10, 40, 20], ['G-SHW', 'MAIN', 5, 20, 10]],
+  thresholds: [['AP-FLT-01', 'MAIN', 30, 120, 50], ['AP-BRK-01', 'MAIN', 10, 40, 20], ['AP-BAT-01', 'MAIN', 5, 20, 10]],
   suppliers: [
-    { code: 'GS-01', name: 'Sialkot Weavers', payment_terms_days: 30, opening_balance: 15000, opening_balance_side: 'Cr' },
-    { code: 'GS-02', name: 'Multan Garments Ltd', payment_terms_days: 15 },
+    { code: 'GS-01', name: 'Shahalam Auto Traders', payment_terms_days: 30, opening_balance: 15000, opening_balance_side: 'Cr' },
+    { code: 'GS-02', name: 'Pak Auto Parts Distributors', payment_terms_days: 15 },
   ],
   customers: [
-    { code: 'GC-01', name: 'Bilal Store', customer_type: 'wholesale', credit_limit: 80000, payment_terms_days: 15, opening_balance: 12000, opening_balance_side: 'Dr' },
-    { code: 'GC-02', name: 'Sana Designer', customer_type: 'regular', credit_limit: 25000, payment_terms_days: 30 },
+    { code: 'GC-01', name: 'Bilal Motors Workshop', customer_type: 'wholesale', credit_limit: 80000, payment_terms_days: 15, opening_balance: 12000, opening_balance_side: 'Dr' },
+    { code: 'GC-02', name: 'Sana Car Care', customer_type: 'regular', credit_limit: 25000, payment_terms_days: 30 },
   ],
 })
 
@@ -179,50 +179,50 @@ const linesOf = async (c, table, fk, id) => ok(await c.from(table).select('id, i
   const { g, r, it, sup, cus } = sad
   const L = (code, rack, qty, unit_price) => ({ item_id: it[code], sub_location_id: rack ? r[rack] : null, qty, unit_price })
   // Receipts of stock over the last two months
-  await grn(c, { doc: { doc_date: day(60), supplier_id: sup['SUP-01'], godown_id: g.MAIN, supplier_invoice_no: 'FTM-7701' }, lines: [
-    L('DEN-001', 'MAIN/R1', 100, 450), L('DEN-001', 'MAIN/R2', 20, 450), L('LAW-002', 'MAIN/R1', 100, 300), L('COT-003', 'MAIN/R2', 80, 220),
-    L('KHD-004', 'MAIN/R2', 60, 380), L('SLK-005', 'MAIN/R1', 25, 900), L('LIN-006', 'MAIN/R2', 40, 650)] })
-  await grn(c, { doc: { doc_date: day(45), supplier_id: sup['SUP-02'], godown_id: g.MAIN, supplier_invoice_no: 'LAC-554' }, lines: [
-    L('BTN-010', null, 140, 80), L('ZIP-011', null, 300, 15), L('LAC-012', 'MAIN/R1', 12, 450)] })
-  const g3 = await grn(c, { doc: { doc_date: day(10), supplier_id: sup['SUP-03'], godown_id: g.MAIN, supplier_invoice_no: 'KTH-1209' }, lines: [
-    L('THR-020', null, 120, 35), L('THR-021', null, 100, 35), L('THR-022', null, 40, 120)] })
-  await grn(c, { doc: { doc_date: day(20), supplier_id: sup['SUP-01'], godown_id: g.BACK, supplier_invoice_no: 'FTM-8020' }, lines: [L('DEN-001', 'BACK/B1', 30, 460)] })
-  await grn(c, { post: false, doc: { doc_date: day(0), supplier_id: sup['SUP-01'], godown_id: g.MAIN, supplier_invoice_no: 'FTM-9001', remarks: 'Waiting for the bill' }, lines: [L('LAW-002', 'MAIN/R1', 50, 305)] })
-  // Purchase return of 10 black threads (wrong shade)
+  await grn(c, { doc: { doc_date: day(60), supplier_id: sup['SUP-01'], godown_id: g.MAIN, supplier_invoice_no: 'HCD-7701' }, lines: [
+    L('LAP-001', 'MAIN/R1', 10, 165000), L('LAP-001', 'MAIN/R2', 2, 165000), L('LAP-002', 'MAIN/R1', 8, 150000), L('SSD-010', 'MAIN/R2', 40, 18500),
+    L('SSD-011', 'MAIN/R2', 30, 7200), L('RAM-020', 'MAIN/R2', 50, 9800), L('MON-030', 'MAIN/R1', 12, 42000)] })
+  await grn(c, { doc: { doc_date: day(45), supplier_id: sup['SUP-02'], godown_id: g.MAIN, supplier_invoice_no: 'TCT-554' }, lines: [
+    L('MOU-050', null, 140, 2100), L('KEY-051', null, 100, 1800), L('CAB-060', 'MAIN/R1', 12, 3500)] })
+  const g3 = await grn(c, { doc: { doc_date: day(10), supplier_id: sup['SUP-03'], godown_id: g.MAIN, supplier_invoice_no: 'GIT-1209' }, lines: [
+    L('PRN-040', null, 10, 38000), L('TON-041', null, 60, 6500), L('RAM-021', null, 40, 5200)] })
+  await grn(c, { doc: { doc_date: day(20), supplier_id: sup['SUP-01'], godown_id: g.BACK, supplier_invoice_no: 'HCD-8020' }, lines: [L('LAP-001', 'BACK/B1', 5, 166000)] })
+  await grn(c, { post: false, doc: { doc_date: day(0), supplier_id: sup['SUP-01'], godown_id: g.MAIN, supplier_invoice_no: 'HCD-9001', remarks: 'Waiting for the bill' }, lines: [L('SSD-010', 'MAIN/R2', 20, 18700)] })
+  // Purchase return of 4 toner cartridges (wrong model)
   const gl = (await linesOf(c, 'grn_lines', 'grn_id', g3))[1]
-  const pr = ok(await c.rpc('save_purchase_return', { p_doc: { doc_date: day(8), grn_id: g3, reason: 'Wrong shade' }, p_lines: [{ grn_line_id: gl.id, qty: 10 }] }))
+  const pr = ok(await c.rpc('save_purchase_return', { p_doc: { doc_date: day(8), grn_id: g3, reason: 'Wrong model' }, p_lines: [{ grn_line_id: gl.id, qty: 4 }] }))
   ok(await c.rpc('post_purchase_return', { p_id: pr }))
 
   // Credit sales (for aging) and cash sales over the last 10 days
-  await sale(c, { doc_date: day(45), customer_id: cus['CUS-01'], godown_id: g.MAIN, payment_type: 'credit' }, [L('LAW-002', 'MAIN/R1', 20, 420)])
-  await sale(c, { doc_date: day(25), customer_id: cus['CUS-02'], godown_id: g.MAIN, payment_type: 'credit', amount_received: 1000 }, [L('COT-003', 'MAIN/R2', 10, 310)])
-  const si3 = await sale(c, { doc_date: day(12), customer_id: cus['CUS-03'], godown_id: g.MAIN, payment_type: 'credit' }, [L('SLK-005', 'MAIN/R1', 6, 1250), L('LAC-012', 'MAIN/R1', 2, 650)])
-  for (const [k, code, rack, qty, price] of [[9, 'DEN-001', 'MAIN/R1', 3, 650], [7, 'BTN-010', null, 12, 120], [6, 'KHD-004', 'MAIN/R2', 4, 520],
-    [4, 'DEN-001', 'MAIN/R1', 5, 650], [3, 'ZIP-011', null, 40, 25], [2, 'LAW-002', 'MAIN/R1', 6, 420], [1, 'DEN-001', 'MAIN/R2', 2, 650],
-    [1, 'THR-020', null, 30, 55], [0, 'BTN-010', null, 20, 120], [0, 'DEN-001', 'MAIN/R1', 4, 650], [0, 'LIN-006', 'MAIN/R2', 3, 880]]) {
+  await sale(c, { doc_date: day(45), customer_id: cus['CUS-01'], godown_id: g.MAIN, payment_type: 'credit' }, [L('RAM-020', 'MAIN/R2', 4, 12500)])
+  await sale(c, { doc_date: day(25), customer_id: cus['CUS-02'], godown_id: g.MAIN, payment_type: 'credit', amount_received: 1000 }, [L('MOU-050', null, 10, 2900)])
+  const si3 = await sale(c, { doc_date: day(12), customer_id: cus['CUS-03'], godown_id: g.MAIN, payment_type: 'credit' }, [L('LAP-002', 'MAIN/R1', 1, 172000), L('CAB-060', 'MAIN/R1', 2, 5000)])
+  for (const [k, code, rack, qty, price] of [[9, 'SSD-011', 'MAIN/R2', 2, 8900], [7, 'MOU-050', null, 12, 2900], [6, 'RAM-021', null, 3, 6800],
+    [4, 'SSD-010', 'MAIN/R2', 1, 22500], [3, 'KEY-051', null, 6, 2500], [2, 'MON-030', 'MAIN/R1', 1, 49500], [1, 'LAP-001', 'MAIN/R2', 1, 185000],
+    [1, 'TON-041', null, 5, 8200], [0, 'MOU-050', null, 4, 2900], [0, 'RAM-020', 'MAIN/R2', 2, 12500], [0, 'CAB-060', 'MAIN/R1', 1, 5000]]) {
     await sale(c, { doc_date: day(k), godown_id: g.MAIN, payment_type: 'cash' }, [L(code, rack, qty, price)])
   }
-  await sale(c, { doc_date: day(0), customer_id: cus['CUS-01'], godown_id: g.MAIN, payment_type: 'credit', remarks: 'Confirm price before posting' }, [L('DEN-001', 'MAIN/R1', 10, 640)], false)
-  await sale(c, { doc_date: day(0), godown_id: g.MAIN, payment_type: 'cash', created_by_voice: true, voice_transcript: 'do meter silk walk-in ko' }, [L('SLK-005', 'MAIN/R1', 2, 1250)], false)
-  // Sales return: one silk metre back from Zainab Boutique
-  const sl = (await linesOf(c, 'sales_invoice_lines', 'invoice_id', si3))[0]
-  const sr = ok(await c.rpc('save_sales_return', { p_doc: { doc_date: day(5), invoice_id: si3, reason: 'Colour fault' }, p_lines: [{ invoice_line_id: sl.id, qty: 1 }] }))
+  await sale(c, { doc_date: day(0), customer_id: cus['CUS-01'], godown_id: g.MAIN, payment_type: 'credit', remarks: 'Confirm price before posting' }, [L('LAP-001', 'MAIN/R1', 1, 182000)], false)
+  await sale(c, { doc_date: day(0), godown_id: g.MAIN, payment_type: 'cash', created_by_voice: true, voice_transcript: 'ek samsung ssd walk-in ko' }, [L('SSD-010', 'MAIN/R2', 1, 22500)], false)
+  // Sales return: one HDMI cable box back from City School System
+  const sl = (await linesOf(c, 'sales_invoice_lines', 'invoice_id', si3))[1]
+  const sr = ok(await c.rpc('save_sales_return', { p_doc: { doc_date: day(5), invoice_id: si3, reason: 'Not needed' }, p_lines: [{ invoice_line_id: sl.id, qty: 1 }] }))
   ok(await c.rpc('post_sales_return', { p_id: sr }))
 
   // Transfers: a direct one, and a two-step one still in transit
   const st = ok(await c.rpc('save_stock_transfer', { p_doc: { doc_date: day(7), from_godown_id: g.MAIN, to_godown_id: g.BACK }, p_lines: [
-    { item_id: it['LAW-002'], from_sub_location_id: r['MAIN/R1'], to_sub_location_id: r['BACK/B1'], qty: 15 }] }))
+    { item_id: it['LAP-002'], from_sub_location_id: r['MAIN/R1'], to_sub_location_id: r['BACK/B1'], qty: 2 }] }))
   ok(await c.rpc('post_stock_transfer', { p_id: st }))
   const st2 = ok(await c.rpc('save_stock_transfer', { p_doc: { doc_date: day(1), from_godown_id: g.MAIN, to_godown_id: g.BACK, two_step: true }, p_lines: [
-    { item_id: it['ZIP-011'], qty: 50, to_sub_location_id: r['BACK/B1'] }] }))
+    { item_id: it['MOU-050'], qty: 20, to_sub_location_id: r['BACK/B1'] }] }))
   ok(await c.rpc('post_stock_transfer', { p_id: st2 }))
 
-  // Adjustments: water damage (posted) and a stock count waiting for approval
-  const sa = ok(await c.rpc('save_stock_adjustment', { p_doc: { doc_date: day(3), godown_id: g.MAIN, kind: 'damage', reason: 'Roof leak' }, p_lines: [
-    { item_id: it['COT-003'], sub_location_id: r['MAIN/R2'], qty_change: -2 }] }))
+  // Adjustments: a damaged monitor (posted) and a stock count waiting for approval
+  const sa = ok(await c.rpc('save_stock_adjustment', { p_doc: { doc_date: day(3), godown_id: g.MAIN, kind: 'damage', reason: 'Screen cracked' }, p_lines: [
+    { item_id: it['MON-030'], sub_location_id: r['MAIN/R1'], qty_change: -1 }] }))
   ok(await c.rpc('post_stock_adjustment', { p_id: sa }))
   ok(await c.rpc('save_stock_adjustment', { p_doc: { doc_date: day(0), godown_id: g.MAIN, kind: 'count', reason: 'Monthly count' }, p_lines: [
-    { item_id: it['THR-021'], counted_qty: 88 }] }))
+    { item_id: it['KEY-051'], counted_qty: 90 }] }))
 
   // Money: supplier payments (cash, and a cheque due in three days) and customer receipts
   ok(await c.rpc('post_payment', { p_id: ok(await c.rpc('save_supplier_payment', { p_doc: { doc_date: day(15), party_id: sup['SUP-01'], amount: 50000, method: 'bank', reference: 'HBL-TRF-2231' }, p_allocations: [] })) }))
@@ -235,13 +235,13 @@ const linesOf = async (c, table, fk, id) => ok(await c.from(table).select('id, i
   const c = await signIn('gul.admin', 'Gul12345')
   const { g, r, it, sup, cus } = gul
   const L = (code, rack, qty, unit_price) => ({ item_id: it[code], sub_location_id: rack ? r[rack] : null, qty, unit_price })
-  await grn(c, { doc: { doc_date: day(40), supplier_id: sup['GS-01'], godown_id: g.MAIN, supplier_invoice_no: 'SW-301' }, lines: [
-    L('G-CHF', 'MAIN/A', 120, 400), L('G-ORG', 'MAIN/A', 80, 350), L('G-VEL', 'MAIN/B', 30, 1100), L('G-JAC', 'MAIN/B', 40, 800)] })
-  await grn(c, { doc: { doc_date: day(18), supplier_id: sup['GS-02'], godown_id: g.MAIN, supplier_invoice_no: 'MG-88' }, lines: [
-    L('G-KUR', 'MAIN/B', 30, 1200), L('G-SHW', 'MAIN/B', 12, 1800), L('G-DUP', 'MAIN/A', 50, 450), L('G-WAI', 'MAIN/B', 10, 2500)] })
-  await sale(c, { doc_date: day(20), customer_id: cus['GC-01'], godown_id: g.MAIN, payment_type: 'credit' }, [L('G-CHF', 'MAIN/A', 40, 540), L('G-ORG', 'MAIN/A', 20, 480)])
-  await sale(c, { doc_date: day(6), customer_id: cus['GC-02'], godown_id: g.MAIN, payment_type: 'credit' }, [L('G-SHW', 'MAIN/B', 3, 2600)])
-  for (const [k, code, rack, qty, price] of [[5, 'G-KUR', 'MAIN/B', 4, 1800], [3, 'G-DUP', 'MAIN/A', 6, 700], [1, 'G-WAI', 'MAIN/B', 1, 3500], [0, 'G-CHF', 'MAIN/A', 5, 560]]) {
+  await grn(c, { doc: { doc_date: day(40), supplier_id: sup['GS-01'], godown_id: g.MAIN, supplier_invoice_no: 'SAT-301' }, lines: [
+    L('AP-BRK-01', 'MAIN/A', 30, 4500), L('AP-BRK-02', 'MAIN/A', 20, 5200), L('AP-FLT-01', 'MAIN/A', 120, 450), L('AP-FLT-02', 'MAIN/B', 40, 1500)] })
+  await grn(c, { doc: { doc_date: day(18), supplier_id: sup['GS-02'], godown_id: g.MAIN, supplier_invoice_no: 'PAP-88' }, lines: [
+    L('AP-SPK-01', 'MAIN/A', 200, 650), L('AP-OIL-01', 'MAIN/B', 60, 7800), L('AP-BAT-01', 'MAIN/B', 12, 14500), L('AP-WIP-01', 'MAIN/A', 50, 900)] })
+  await sale(c, { doc_date: day(20), customer_id: cus['GC-01'], godown_id: g.MAIN, payment_type: 'credit' }, [L('AP-FLT-01', 'MAIN/A', 40, 650), L('AP-SPK-01', 'MAIN/A', 20, 900)])
+  await sale(c, { doc_date: day(6), customer_id: cus['GC-02'], godown_id: g.MAIN, payment_type: 'credit' }, [L('AP-BAT-01', 'MAIN/B', 1, 18500)])
+  for (const [k, code, rack, qty, price] of [[5, 'AP-BRK-01', 'MAIN/A', 2, 6200], [3, 'AP-OIL-01', 'MAIN/B', 3, 9500], [1, 'AP-WIP-01', 'MAIN/A', 2, 1500], [0, 'AP-FLT-02', 'MAIN/B', 1, 2200]]) {
     await sale(c, { doc_date: day(k), godown_id: g.MAIN, payment_type: 'cash' }, [L(code, rack, qty, price)])
   }
   ok(await c.rpc('post_receipt', { p_id: ok(await c.rpc('save_customer_receipt', { p_doc: { doc_date: day(8), party_id: cus['GC-01'], amount: 15000, method: 'cash' }, p_allocations: [] })) }))

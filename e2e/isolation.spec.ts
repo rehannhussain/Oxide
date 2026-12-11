@@ -19,11 +19,11 @@ test('a Shop B user cannot open a Shop A invoice by its URL', async ({ page }) =
 test('Shop B lists show no Shop A records', async ({ page }) => {
   await login(page, U.gulAdmin)
   await page.goto('/masters/items')
-  await expect(page.getByText('G-CHF')).toBeVisible()
-  await expect(page.getByText('DEN-001')).toHaveCount(0)
+  await expect(page.getByText('AP-FLT-01')).toBeVisible()
+  await expect(page.getByText('LAP-001')).toHaveCount(0)
   await page.goto('/masters/customers')
-  await expect(page.getByText('Bilal Store')).toBeVisible()
-  await expect(page.getByText('Ali Garments')).toHaveCount(0)
+  await expect(page.getByText('Bilal Motors Workshop')).toBeVisible()
+  await expect(page.getByText('Bright Solutions Pvt Ltd')).toHaveCount(0)
 })
 
 test('through the API, Shop B can neither read nor change Shop A data', async () => {

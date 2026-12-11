@@ -4,7 +4,7 @@ import { login, serviceClient, U } from './helpers'
 test('a user signs in with username and password and lands on the dashboard', async ({ page }) => {
   await login(page, U.sadAdmin)
   await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible()
-  await expect(page.getByText('Sadar Traders').first()).toBeVisible()
+  await expect(page.getByText('Saddar Computers').first()).toBeVisible()
 })
 
 test('a wrong password says how many attempts are left', async ({ page }) => {
