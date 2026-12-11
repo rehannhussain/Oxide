@@ -6,6 +6,10 @@ import { supabase } from '@/lib/supabase'
 import { unwrap } from '@/lib/api'
 import { useAuth } from '@/features/auth/AuthProvider'
 import { PageHeader } from '@/components/layout/AppShell'
+import { Input } from '@/components/ui/input'
+import { NativeSelect } from '@/components/ui/select'
+import { HBarChart, MonthlyChart, type MonthRow } from './charts'
+import { foldOther, RANGE_LABELS, rangeFor, type RangeKey } from './range'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { formatAmount, formatDate, formatQty } from '@/lib/utils'
 
@@ -19,6 +23,19 @@ export interface DashboardData {
   receivables?: { total: number; overdue: number; customers_overdue: number }
   payables?: { total: number; overdue: number; due_7_days: number }
   pending?: { in_transit: number | null; adjustments: number | null; drafts: number }
+}
+
+export interface ExtrasData {
+  from: string
+  to: string
+  sales?: { amount: number; count: number }
+  purchases?: { amount: number; count: number }
+  received?: number
+  paid?: number
+  top_items?: { code: string; name: string; qty: number; amount: number }[]
+  monthly?: MonthRow[]
+  stock_by_godown?: { code: string; name: string; qty: number; value: number }[]
+  stock_by_category?: { name: string; qty: number; value: number }[]
 }
 
 const localToday = () => {
@@ -112,10 +129,23 @@ export function DashboardPage() {
     refetchInterval: 120_000,
     queryFn: async () => unwrap(await supabase.rpc('dashboard_summary', { p_today: today })) as DashboardData,
   })
+  const [rangeKey, setRangeKey] = useState<RangeKey>('month')
+  const [custom, setCustom] = useState(() => rangeFor('month', today))
+  const range = rangeKey === 'custom' ? custom : rangeFor(rangeKey, today)
+  const rangeOk = Boolean(range.from && range.to && range.from <= range.to)
+  const extras = useQuery({
+    queryKey: ['dashboard_extras', shop?.id, range.from, range.to, today],
+    enabled: Boolean(shop) && rangeOk,
+    refetchInterval: 120_000,
+    queryFn: async () => unwrap(await supabase.rpc('dashboard_extras', { p_from: range.from, p_to: range.to, p_today: today })) as ExtrasData,
+  })
   if (!shop) return null
   const d = data ?? {}
+  const x = extras.data
+  const rangeText = rangeKey === 'custom' ? `${formatDate(range.from)} – ${formatDate(range.to)}` : RANGE_LABELS[rangeKey].toLowerCase()
   const amt = (n: number | null | undefined) => formatAmount(Number(n ?? 0), currency)
-  const topMax = Math.max(...(d.top_items ?? []).map((t) => Number(t.amount)), 1)
+  const topItems = x?.top_items ?? []
+  const topMax = Math.max(...topItems.map((t) => Number(t.amount)), 1)
 
   return (
     <div>
@@ -143,6 +173,44 @@ export function DashboardPage() {
             )}
           </div>
 
+          <Card className="mt-4">
+            <CardContent className="pt-5">
+              <div className="flex flex-wrap items-end gap-3">
+                <div className="space-y-1">
+                  <label htmlFor="dash-range" className="text-sm text-slate-500">Period</label>
+                  <NativeSelect id="dash-range" value={rangeKey} className="w-44" onChange={(e) => {
+                    const k = e.target.value as RangeKey
+                    if (k === 'custom') setCustom(range)
+                    setRangeKey(k)
+                  }}>
+                    {(Object.keys(RANGE_LABELS) as RangeKey[]).map((k) => <option key={k} value={k}>{RANGE_LABELS[k]}</option>)}
+                  </NativeSelect>
+                </div>
+                {rangeKey === 'custom' && (
+                  <>
+                    <div className="space-y-1">
+                      <label htmlFor="dash-from" className="text-sm text-slate-500">From</label>
+                      <Input id="dash-from" type="date" value={custom.from} max={today} onChange={(e) => setCustom((c) => ({ ...c, from: e.target.value }))} className="w-40" />
+                    </div>
+                    <div className="space-y-1">
+                      <label htmlFor="dash-to" className="text-sm text-slate-500">To</label>
+                      <Input id="dash-to" type="date" value={custom.to} max={today} onChange={(e) => setCustom((c) => ({ ...c, to: e.target.value }))} className="w-40" />
+                    </div>
+                  </>
+                )}
+                <p className="pb-2 text-sm text-slate-500">{rangeOk ? `${formatDate(range.from)} – ${formatDate(range.to)}` : 'The start date must be on or before the end date.'}</p>
+              </div>
+              {x && (
+                <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4" data-testid="period-stats">
+                  {x.sales && <Stat label="Sales" value={amt(x.sales.amount)} sub={`${x.sales.count} invoices`} />}
+                  {x.purchases && <Stat label="Purchases" value={amt(x.purchases.amount)} sub={`${x.purchases.count} GRNs`} />}
+                  {x.received != null && <Stat label="Received from customers" value={amt(x.received)} />}
+                  {x.paid != null && <Stat label="Paid to suppliers" value={amt(x.paid)} />}
+                </div>
+              )}
+            </CardContent>
+          </Card>
+
           {d.sales_trend && (
             <div className="mt-4 grid gap-4 xl:grid-cols-[2fr_1fr]">
               <Card>
@@ -150,11 +218,11 @@ export function DashboardPage() {
                 <CardContent><SalesTrend data={d.sales_trend} currency={currency} /></CardContent>
               </Card>
               <Card>
-                <CardHeader className="pb-1"><CardTitle>Top items, last 30 days</CardTitle></CardHeader>
+                <CardHeader className="pb-1"><CardTitle>Top items, {rangeText}</CardTitle></CardHeader>
                 <CardContent>
-                  {!d.top_items?.length && <p className="text-sm text-slate-400">No sales in the last 30 days.</p>}
+                  {!topItems.length && <p className="text-sm text-slate-400">No sales in this period.</p>}
                   <ul className="space-y-2.5">
-                    {d.top_items?.map((t) => (
+                    {topItems.map((t) => (
                       <li key={t.code} className="text-sm" data-testid="top-item">
                         <div className="flex justify-between gap-2">
                           <span className="truncate"><span className="font-mono text-xs text-slate-500">{t.code}</span> {t.name}</span>
@@ -169,8 +237,46 @@ export function DashboardPage() {
               </Card>
             </div>
           )}
+
+          {(x?.monthly || x?.stock_by_godown) && (
+            <div className="mt-4 grid gap-4 xl:grid-cols-[2fr_1fr]">
+              {x?.monthly && (
+                <Card>
+                  <CardHeader className="pb-1"><CardTitle>Sales vs purchases, last 12 months</CardTitle></CardHeader>
+                  <CardContent><MonthlyChart data={x.monthly} currency={currency} /></CardContent>
+                </Card>
+              )}
+              {x?.stock_by_godown && (
+                <Card>
+                  <CardHeader className="pb-1"><CardTitle>Stock value by godown</CardTitle></CardHeader>
+                  <CardContent>
+                    <HBarChart rows={x.stock_by_godown.map((g) => ({ name: g.code, value: Number(g.value) }))} currency={currency} label="Stock value by godown" testId="stock-by-godown" />
+                  </CardContent>
+                </Card>
+              )}
+            </div>
+          )}
+          {x?.stock_by_category && (
+            <Card className="mt-4">
+              <CardHeader className="pb-1"><CardTitle>Stock value by category</CardTitle></CardHeader>
+              <CardContent>
+                <HBarChart rows={foldOther(x.stock_by_category)} currency={currency} label="Stock value by category" testId="stock-by-category" />
+                <p className="mt-2 text-xs text-slate-500">At moving average cost, today.</p>
+              </CardContent>
+            </Card>
+          )}
         </>
       )}
+    </div>
+  )
+}
+
+function Stat({ label, value, sub }: { label: string; value: string; sub?: string }) {
+  return (
+    <div className="rounded-md border border-slate-200 px-4 py-3" data-testid={`stat-${label}`}>
+      <p className="text-sm text-slate-500">{label}</p>
+      <p className="mt-0.5 text-xl font-semibold tabular-nums text-slate-900">{value}</p>
+      {sub && <p className="text-xs text-slate-500">{sub}</p>}
     </div>
   )
 }

@@ -7,6 +7,7 @@ import { ProfilePage } from '@/pages/ProfilePage'
 import { HomeRedirect } from '@/pages/HomeRedirect'
 import { AccessDeniedPage } from '@/pages/AccessDeniedPage'
 import { ComingSoonPage } from '@/pages/ComingSoonPage'
+import { AllShopsPage } from '@/features/admin/AllShopsPage'
 import { ShopsPage } from '@/features/admin/ShopsPage'
 import { UsersPage } from '@/features/admin/UsersPage'
 import { RolesPage } from '@/features/admin/RolesPage'
@@ -90,6 +91,7 @@ export default function App() {
           <Route index element={<HomeRedirect />} />
           <Route path="/profile" element={<ProfilePage />} />
           <Route path="/system/shops" element={<RequireSuperAdmin><ShopsPage /></RequireSuperAdmin>} />
+          <Route path="/system/all-shops" element={<RequireSuperAdmin><AllShopsPage /></RequireSuperAdmin>} />
           {ALL_NAV_ITEMS.map((item) => (
             <Route
               key={item.path}

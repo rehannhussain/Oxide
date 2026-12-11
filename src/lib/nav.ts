@@ -2,7 +2,7 @@ import {
   ArrowLeftRight, BadgeDollarSign, Boxes, FileBarChart, FileInput, FileOutput,
   FolderTree, Gauge, History, MapPin, PackageMinus, PackagePlus, Receipt, Ruler, Scale,
   Settings, ShieldCheck, Store, Truck, Undo2, Users, Warehouse, Wallet, Mic, type LucideIcon,
-} from 'lucide-react'
+ LayoutGrid } from 'lucide-react'
 
 export interface NavItem {
   /** Interface code in the permission matrix ('__' prefix = Super Admin only). */
@@ -88,6 +88,7 @@ export const NAV: NavGroup[] = [
 
 export const SUPER_ADMIN_NAV: NavItem[] = [
   { iface: '__shops', label: 'Shops', path: '/system/shops', icon: Store, phase: 1 },
+  { iface: '__all_shops', label: 'All shops', path: '/system/all-shops', icon: LayoutGrid, phase: 10 },
 ]
 
 export const ALL_NAV_ITEMS = NAV.flatMap((g) => g.items)

@@ -10,7 +10,7 @@ Each shop is its own business: its users, masters, transactions and reports are 
 * **Purchase and stock:** GRNs, purchase returns, stock transfers (direct or two-step dispatch/receive), stock adjustments (count, damage, expiry, opening) approved by posting, moving average cost.
 * **Sales:** cash, credit and walk-in invoices, sales returns, stock checks per rack, credit-limit warnings, A4 and 80 mm thermal printing.
 * **Money:** supplier payments and customer receipts (cash, bank, cheque), allocation to documents, refunds, ledgers and aging.
-* **Dashboard, alerts and reports:** today's figures, a 30-day sales trend, top items, live alerts, and every stock, purchase and sales report with Excel, PDF and print.
+* **Dashboard, alerts and reports:** today's figures, a period picker (today, week, month, last month, 12 months or custom), a 30-day sales trend, top items, a 12-month sales vs purchases chart, stock value by godown and category, an all-shops view for the Super Admin, a daily low-stock email, live alerts, and every stock, purchase and sales report with Excel, PDF and print.
 * **Assistant:** the Ask button answers questions about stock, prices, balances, sales, purchases and documents, and saves draft GRNs, invoices and transfers. Users can speak (push-to-talk in English or Urdu) or type, and replies can be spoken. It never posts, deletes or changes master data or permissions.
 
 Documents are edited as drafts and change stock, cost and ledgers only when a user with the Post right posts them. Documents are never deleted; drafts are cancelled.
@@ -108,12 +108,23 @@ Sign in as `owner`, create a shop under **Shops**, and create its first Shop Adm
    npx supabase functions deploy auth-login
    npx supabase functions deploy admin-users
    npx supabase functions deploy assistant
+   npx supabase functions deploy low-stock-email
    ```
    `SUPABASE_URL`, `SUPABASE_ANON_KEY` and `SUPABASE_SERVICE_ROLE_KEY` are provided to functions automatically.
 4. **Auth settings** (Authentication → Providers → Email): leave email sign-in on, and turn off "Confirm email". Users are created by admins with internal emails `username@shopstock.local`. Turn off public sign-ups. Set the Site URL to your app's URL.
 5. **First Super Admin:** run `scripts/create-super-admin.mjs` with the hosted URL and service_role key (see above).
 6. **Frontend:** `npm run build` makes a static site in `dist/`. Host it on any static host (Netlify, Vercel, Cloudflare Pages, Nginx) with `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` set at build time. Route every path to `index.html` (single-page app).
-7. **Check:** sign in as the Super Admin, create a shop and its admin, sign in as that admin, and open **Settings → Voice assistant**. The model list loads only if the OpenRouter key works.
+7. **Daily low-stock email (optional):**
+   * Make a free account at [resend.com](https://resend.com), verify your sending domain and create an API key. Then:
+     `npx supabase secrets set RESEND_API_KEY=re_... EMAIL_FROM="ShopStock <stock@your-domain.com>"`.
+     Without a verified domain Resend only delivers to your own address from `onboarding@resend.dev`.
+   * In the SQL editor, give the scheduler the project URL and service_role key (kept encrypted in Vault):
+     ```sql
+     select vault.create_secret('https://<ref>.supabase.co', 'project_url');
+     select vault.create_secret('<service_role key>', 'service_role_key');
+     ```
+   * The job `low-stock-email` (pg_cron, `0 3 * * *` = 8:00 AM Pakistan time) then calls the function each day. Each shop switches the email on and sets the address under **Settings → Alerts and security**, where **Send now** sends it at once and the last five emails are listed. Without `RESEND_API_KEY` nothing is sent and the list says so.
+8. **Check:** sign in as the Super Admin, create a shop and its admin, sign in as that admin, and open **Settings → Voice assistant**. The model list loads only if the OpenRouter key works.
 
 The service_role key and the OpenRouter key belong only in Edge Function secrets and your own shell. Never put them in the frontend or in `.env.local`.
 
@@ -147,10 +158,11 @@ The Super Admin manages shops and Shop Admins and can switch into any shop. Righ
 ## Tests
 
 ```bash
-npx supabase test db                      # pgTAP, 499 tests: RLS and cross-shop isolation, permissions, posting,
+npx supabase test db                      # pgTAP, 536 tests: RLS and cross-shop isolation, permissions, posting,
                                           # stock/cost/ledgers, reports, and the assistant's functions
 npm test                                  # Vitest: UI, permissions, money, reports, speech and the assistant panel
 deno test supabase/functions/assistant/core_test.ts   # prompt, tools, fallback, busy message, refusals, free models only
+deno test supabase/functions/low-stock-email/core_test.ts   # email content, recipients, no key = not sent, Resend errors
 scripts/test-concurrency.sh 30            # parallel posting: no duplicate numbers, no overselling
 ```
 
@@ -175,6 +187,7 @@ The suite covers:
 * each role's screens, and Access Denied on typed-in URLs
 * Shop B reaching Shop A data through the UI and the API
 * the assistant (answers, a voice draft, refusals and cross-shop isolation)
+* the dashboard period, charts, the all-shops view and the low-stock email log
 * a phone layout
 
 `node scripts/assistant-smoke.mjs` runs 25 assistant checks straight against the Edge Function.
@@ -192,6 +205,8 @@ Shop Admins can run `select * from check_balances('<shop id>')` to compare stock
 | `OPENROUTER_FALLBACK_MODEL` | Edge Function secret | Defaults to `openrouter/free` |
 | `APP_URL` | Edge Function secret | Optional. Sent to OpenRouter as `HTTP-Referer` |
 | `OPENROUTER_BASE_URL` | Edge Function secret | Local tests only, to point at `scripts/mock-openrouter.mjs` |
+| `RESEND_API_KEY` | Edge Function secret | Daily low-stock email. Without it nothing is sent |
+| `EMAIL_FROM` | Edge Function secret | Sender, e.g. `ShopStock <stock@your-domain.com>`. Defaults to Resend's test sender |
 
 ## Security model
 

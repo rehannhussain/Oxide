@@ -139,6 +139,8 @@ const sad = await shopWithMasters({
   ],
   godownLimits: [['sadar.store', 'BACK']],
 })
+// The daily low-stock email is switched on for Saddar Computers (nothing is sent until RESEND_API_KEY is set).
+ok(await admin.from('settings').update({ low_stock_email_enabled: true, low_stock_email_to: 'stock@example.com' }).eq('shop_id', sad.S))
 
 // ---------------------------------------------------------------- shop 2: Gulberg Auto Parts, Lahore
 const gul = await shopWithMasters({

@@ -9,6 +9,7 @@ import { supabase } from '@/lib/supabase'
 import { callFunction, unwrap } from '@/lib/api'
 import { useAuth } from '@/features/auth/AuthProvider'
 import { PageHeader } from '@/components/layout/AppShell'
+import { EmailLog } from './EmailLog'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -202,9 +203,10 @@ export function SettingsPage() {
           <Card>
             <CardHeader><CardTitle>Alerts and security</CardTitle></CardHeader>
             <CardContent className="grid gap-4 sm:grid-cols-2">
-              <div className="sm:col-span-2">{toggle('low_stock_email_enabled', 'Daily low-stock email', 'Sends one email a day listing items at or below their minimum level. Sending is not switched on yet.')}</div>
+              <div className="sm:col-span-2">{toggle('low_stock_email_enabled', 'Daily low-stock email', 'Every day at 8:00 AM Pakistan time, emails the items at or below their minimum level. Save settings before using Send now.')}</div>
               {f('low_stock_email_to', 'Send low-stock email to', { type: 'email' })}
               {f('session_timeout_minutes', 'Log out after inactivity (minutes)', { type: 'number', step: '1' })}
+              {shop && <EmailLog shopId={shop.id} canSend={editable} />}
             </CardContent>
           </Card>
 
