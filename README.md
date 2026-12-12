@@ -101,6 +101,7 @@ Sign in as `owner`, create a shop under **Shops**, and create its first Shop Adm
    npx supabase link --project-ref <ref>
    npx supabase db push               # applies supabase/migrations, including the private `shop-files` storage bucket
    ```
+   New Supabase projects no longer give the API roles access to tables by default; migration 015 grants it explicitly. Any new table in a later migration must include its own `grant ... to authenticated, service_role`.
 3. **Edge Functions and secrets:**
    ```bash
    npx supabase secrets set OPENROUTER_API_KEY=sk-or-... OPENROUTER_MODEL=<free model> \
