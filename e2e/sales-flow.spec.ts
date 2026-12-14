@@ -35,6 +35,9 @@ test('the store keeper receives goods into their godown with a GRN', async ({ pa
   const before = await stockOf('SAD', 'TON-041')
   await login(page, U.sadStore)
   await page.goto('/txn/grn/new')
+  // The supplier invoice date starts as today, like the GRN date.
+  await expect(page.locator('#inv_date')).toHaveValue(await page.locator('#doc_date').inputValue())
+  await expect(page.locator('#inv_date')).not.toHaveValue('')
   const sup = page.locator('#supplier')
   await sup.selectOption((await sup.locator('option', { hasText: 'SUP-03' }).getAttribute('value'))!)
   const gd = page.locator('#godown')

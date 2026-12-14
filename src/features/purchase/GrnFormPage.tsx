@@ -66,7 +66,7 @@ export function GrnFormPage() {
   const { shop, can, userId, settings } = useAuth()
   const currency = settings?.currency ?? 'PKR'
 
-  const [header, setHeader] = useState<Header>({ doc_date: today(), supplier_id: '', godown_id: '', supplier_invoice_no: '', supplier_invoice_date: '', remarks: '', freight_amount: '' })
+  const [header, setHeader] = useState<Header>({ doc_date: today(), supplier_id: '', godown_id: '', supplier_invoice_no: '', supplier_invoice_date: today(), remarks: '', freight_amount: '' })
   const [lines, setLines] = useState<Line[]>([blankLine()])
   const [loaded, setLoaded] = useState<Loaded | null>(null)
   const [busy, setBusy] = useState(false)
