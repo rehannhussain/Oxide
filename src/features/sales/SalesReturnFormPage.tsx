@@ -19,6 +19,7 @@ import { PrintDoc } from '@/features/docs/PrintDoc'
 import { docTotals, lineAmounts } from '@/features/docs/lineMath'
 import { friendlyDocError } from '@/features/docs/errors'
 import { CustomerPanel, useCustomers } from './lookups'
+import { todayPk } from '@/lib/dates'
 
 interface Returnable {
   invoice_line_id: string
@@ -37,7 +38,7 @@ interface Returnable {
 interface InvOption { id: string; doc_no: string; doc_date: string; payment_type: string; walkin_name: string | null; customer_id: string; customers: { name: string } | null; godowns: { code: string; name: string } | null }
 
 const REASONS = ['Customer changed mind', 'Damaged', 'Wrong item', 'Defective', 'Excess quantity']
-const today = () => new Date().toISOString().slice(0, 10)
+const today = todayPk
 const num = (s: string | undefined) => (!s ? 0 : Number(s))
 const INV_SELECT = 'id, doc_no, doc_date, payment_type, walkin_name, customer_id, customers!sales_invoice_header_customer_id_shop_id_fkey(name), godowns!sales_invoice_header_godown_id_shop_id_fkey(code, name)'
 

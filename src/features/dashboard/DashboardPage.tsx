@@ -12,6 +12,7 @@ import { HBarChart, MonthlyChart, type MonthRow } from './charts'
 import { foldOther, RANGE_LABELS, rangeFor, type RangeKey } from './range'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { formatAmount, formatDate, formatQty } from '@/lib/utils'
+import { todayPk } from '@/lib/dates'
 
 export interface DashboardData {
   sales?: { today: number; today_count: number; month: number; month_count: number }
@@ -38,10 +39,7 @@ export interface ExtrasData {
   stock_by_category?: { name: string; qty: number; value: number }[]
 }
 
-const localToday = () => {
-  const d = new Date()
-  return new Date(d.getTime() - d.getTimezoneOffset() * 60_000).toISOString().slice(0, 10)
-}
+const localToday = todayPk
 
 /** Nice round upper bound for an axis. */
 export function niceMax(n: number): number {

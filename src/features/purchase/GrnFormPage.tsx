@@ -22,6 +22,7 @@ import { printItem } from '@/features/docs/printItem'
 import { docTotals, lineAmounts } from '@/features/docs/lineMath'
 import { friendlyDocError } from '@/features/docs/errors'
 import { useMyGodowns, useSubLocations, useSuppliers, SupplierPanel } from './lookups'
+import { todayPk } from '@/lib/dates'
 
 interface Line {
   key: string
@@ -54,7 +55,7 @@ interface Loaded {
   created_by_voice: boolean
 }
 
-const today = () => new Date().toISOString().slice(0, 10)
+const today = todayPk
 const blankLine = (): Line => ({ key: crypto.randomUUID(), item: null, uom_id: null, uom_code: '', sub_location_id: '', qty: '', unit_price: '', discount_pct: '0', tax_pct: '0' })
 const num = (s: string) => (s === '' ? 0 : Number(s))
 

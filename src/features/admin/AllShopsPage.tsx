@@ -16,6 +16,7 @@ import { NativeSelect } from '@/components/ui/select'
 import { exportExcel, exportPdf, type ExportColumn } from '@/lib/export'
 import { formatAmount, formatDate } from '@/lib/utils'
 import { RANGE_LABELS, rangeFor, type RangeKey } from '@/features/dashboard/range'
+import { todayPk } from '@/lib/dates'
 
 export interface ShopSummary {
   shop_id: string
@@ -32,10 +33,7 @@ export interface ShopSummary {
   users: number
 }
 
-const localToday = () => {
-  const d = new Date()
-  return new Date(d.getTime() - d.getTimezoneOffset() * 60_000).toISOString().slice(0, 10)
-}
+const localToday = todayPk
 const NUMERIC = ['sales', 'purchases', 'stock_value', 'receivables', 'payables'] as const
 
 /** Super Admin: every shop side by side for a period, with totals. Amounts are in each shop's own currency. */

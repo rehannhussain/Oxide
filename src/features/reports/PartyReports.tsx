@@ -14,6 +14,7 @@ import { exportExcel, exportPdf, type ExportColumn } from '@/lib/export'
 import { formatAmount, formatDate } from '@/lib/utils'
 import { useSuppliers } from '@/features/purchase/lookups'
 import { useCustomers } from '@/features/sales/lookups'
+import { todayPk } from '@/lib/dates'
 
 type PartyType = 'supplier' | 'customer'
 const DOC_PATHS: Record<string, string> = {
@@ -27,8 +28,8 @@ const fmt = (n: number | null) => (n == null ? '' : Number(n).toLocaleString('en
 /** Dr/Cr label for a signed balance (Dr positive). */
 export const drCr = (n: number) => (n === 0 ? '0.00' : `${fmt(Math.abs(n))} ${n > 0 ? 'Dr' : 'Cr'}`)
 
-const isoToday = () => new Date().toISOString().slice(0, 10)
-const yearStart = () => `${new Date().getFullYear()}-01-01`
+const isoToday = todayPk
+const yearStart = () => `${todayPk().slice(0, 4)}-01-01`
 
 function useParties(type: PartyType) {
   const s = useSuppliers()

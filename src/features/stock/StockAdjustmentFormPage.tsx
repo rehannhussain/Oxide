@@ -21,6 +21,7 @@ import { friendlyDocError } from '@/features/docs/errors'
 import { useMyGodowns, useSubLocations } from '@/features/purchase/lookups'
 import { useStockAt } from '@/features/sales/lookups'
 import { ADJ_KINDS } from './StockLists'
+import { todayPk } from '@/lib/dates'
 
 type Kind = 'count' | 'damage' | 'expiry' | 'opening' | 'other'
 interface Line {
@@ -37,7 +38,7 @@ interface Line {
 interface Header { doc_date: string; godown_id: string; kind: Kind; reason: string; remarks: string }
 interface Loaded { id: string; doc_no: string; status: DocStatus; created_by: string | null; posted_at: string | null; cancelled_at: string | null; total_value: number }
 
-const today = () => new Date().toISOString().slice(0, 10)
+const today = todayPk
 const blankLine = (): Line => ({ key: crypto.randomUUID(), item: null, uom_code: '', sub_location_id: '', counted_qty: '', qty_change: '', unit_cost: '' })
 const num = (s: string) => (s === '' ? 0 : Number(s))
 /** Damage and expiry only take stock out; opening only adds. */

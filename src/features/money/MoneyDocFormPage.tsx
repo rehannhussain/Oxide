@@ -23,6 +23,7 @@ import { useSuppliers, SupplierPanel } from '@/features/purchase/lookups'
 import { useCustomers, CustomerPanel } from '@/features/sales/lookups'
 import { METHODS } from './MoneyLists'
 import { autoAllocate } from './allocate'
+import { todayPk } from '@/lib/dates'
 
 type Kind = 'SP' | 'CR'
 interface Header {
@@ -33,7 +34,7 @@ interface OpenDoc { doc_id: string; doc_no: string; doc_date: string; due_date: 
 interface PostedAlloc { doc_id: string; doc_no: string; doc_date: string; amount: number }
 interface Loaded { id: string; doc_no: string; status: DocStatus; created_by: string | null; posted_at: string | null; cancelled_at: string | null }
 
-const today = () => new Date().toISOString().slice(0, 10)
+const today = todayPk
 const num = (s: string) => (s === '' ? 0 : Number(s))
 
 const CFG = {

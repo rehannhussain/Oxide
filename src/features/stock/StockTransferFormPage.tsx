@@ -22,6 +22,7 @@ import { friendlyDocError } from '@/features/docs/errors'
 import { useMyGodowns, useSubLocations } from '@/features/purchase/lookups'
 import { useStockAt } from '@/features/sales/lookups'
 import { TransferStatus } from './StockLists'
+import { todayPk } from '@/lib/dates'
 
 interface Line {
   key: string
@@ -38,7 +39,7 @@ interface Loaded {
   received_at: string | null; cancelled_at: string | null; total_value: number; created_by_voice: boolean
 }
 
-const today = () => new Date().toISOString().slice(0, 10)
+const today = todayPk
 const blankLine = (): Line => ({ key: crypto.randomUUID(), item: null, uom_code: '', from_sub_location_id: '', to_sub_location_id: '', qty: '' })
 const num = (s: string) => (s === '' ? 0 : Number(s))
 

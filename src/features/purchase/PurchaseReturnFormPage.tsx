@@ -20,6 +20,7 @@ import { PrintDoc } from '@/features/docs/PrintDoc'
 import { docTotals, lineAmounts } from '@/features/docs/lineMath'
 import { friendlyDocError } from '@/features/docs/errors'
 import { SupplierPanel } from './lookups'
+import { todayPk } from '@/lib/dates'
 
 interface Returnable {
   grn_line_id: string
@@ -38,7 +39,7 @@ interface Returnable {
 interface GrnOption { id: string; doc_no: string; doc_date: string; supplier_invoice_no: string | null; supplier_id: string; suppliers: { name: string } | null; godowns: { code: string; name: string } | null }
 
 const REASONS = ['Damaged', 'Wrong item', 'Excess quantity', 'Quality issue', 'Expired', 'Short shelf life']
-const today = () => new Date().toISOString().slice(0, 10)
+const today = todayPk
 const num = (s: string | undefined) => (!s ? 0 : Number(s))
 const GRN_SELECT = 'id, doc_no, doc_date, supplier_invoice_no, supplier_id, suppliers!grn_header_supplier_id_shop_id_fkey(name), godowns!grn_header_godown_id_shop_id_fkey(code, name)'
 

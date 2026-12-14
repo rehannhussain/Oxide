@@ -10,6 +10,7 @@ import { Table, TBody, TD, TH, THead, TR } from '@/components/ui/table'
 import { exportExcel, exportPdf } from '@/lib/export'
 import { formatDate, formatQty } from '@/lib/utils'
 import { useMyGodowns } from '@/features/purchase/lookups'
+import { todayPk } from '@/lib/dates'
 
 export type Fmt = 'text' | 'money' | 'qty' | 'date' | 'pct' | 'int' | 'code'
 export interface RCol<T> {
@@ -42,10 +43,7 @@ export function columnTotals<T>(cols: RCol<T>[], rows: T[]): (number | null)[] {
   return cols.map((c) => (c.total ? rows.reduce((s, r) => s + Number(c.value(r) ?? 0), 0) : null))
 }
 
-export const isoToday = () => {
-  const d = new Date()
-  return new Date(d.getTime() - d.getTimezoneOffset() * 60_000).toISOString().slice(0, 10)
-}
+export const isoToday = todayPk
 export const monthStart = () => `${isoToday().slice(0, 8)}01`
 
 /** Date-range filter state shared by most reports. */
