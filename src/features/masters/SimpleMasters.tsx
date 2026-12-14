@@ -8,7 +8,7 @@ import { useCategories, useGodowns } from './lookups'
 const req = (label: string) => z.string().trim().min(1, `${label} is required`)
 
 // ------------------------------------------------------------------ Categories
-type CategoryRow = { id: string; name: string; parent_id: string | null; is_active: boolean; parent: { name: string } | null }
+type CategoryRow = { id: string; name: string; parent_id: string | null; is_active: boolean }
 const categorySchema = z.object({ name: req('Name'), parent_id: z.string(), is_active: z.boolean() })
 
 function CategoryForm({ row, readOnly, onDone }: { row: CategoryRow | null; readOnly: boolean; onDone: () => void }) {
@@ -35,18 +35,21 @@ function CategoryForm({ row, readOnly, onDone }: { row: CategoryRow | null; read
 
 export function CategoriesPage() {
   const { data: cats = [] } = useCategories()
+  // Parent names come from the category list: PostgREST can't embed this
+  // self-referencing composite FK (parent_id, shop_id) -> (id, shop_id).
+  const parentName = (r: CategoryRow) => (r.parent_id ? cats.find((c) => c.id === r.parent_id)?.name : undefined)
   const config: MasterConfig<CategoryRow> = {
     table: 'categories', iface: 'categories', title: 'Categories', singular: 'Category',
     description: 'Top-level categories and their sub-categories',
-    select: 'id, name, parent_id, is_active, parent:categories!categories_parent_id_shop_id_fkey (name)', defaultSort: 'name', searchColumns: ['name'],
+    select: 'id, name, parent_id, is_active', defaultSort: 'name', searchColumns: ['name'],
     columns: [
       { header: 'Name', cell: (r) => <span className="font-medium">{r.name}</span>, sortField: 'name' },
-      { header: 'Parent', cell: (r) => r.parent?.name ?? <span className="text-slate-400">Top level</span> },
+      { header: 'Parent', cell: (r) => parentName(r) ?? <span className="text-slate-400">Top level</span> },
       { header: 'Status', cell: (r) => <ActiveBadge active={r.is_active} /> },
     ],
     exportColumns: [
       { header: 'Name', value: (r) => r.name },
-      { header: 'Parent', value: (r) => r.parent?.name },
+      { header: 'Parent', value: (r) => parentName(r) },
       { header: 'Active', value: (r) => (r.is_active ? 'Yes' : 'No') },
     ],
     filters: (v, set) => (
